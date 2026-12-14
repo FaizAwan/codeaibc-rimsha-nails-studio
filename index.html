@@ -3,222 +3,166 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Luxury Nail Extensions — Maison Ongles</title>
-<meta name="description" content="Premium almond nail extensions: glossy nude pink, white French tips, rose-gold chrome, crystals and 3D florals — plus a 500-design reference gallery. Elegance at your fingertips." />
+<title>Lumière Nail Studio — Signature Nail Artistry</title>
+<meta name="description" content="Lumière Nail Studio — luxury manicures, signature nail art and 500+ reference designs. Book your appointment online." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="css/style.css" />
 <link rel="stylesheet" href="css/gallery.css" />
+<link rel="stylesheet" href="css/photos.css" />
 </head>
-
 <body>
 
-<header class="nav">
-  <a class="nav__brand" href="#top">Maison&nbsp;Ongles</a>
-  <nav class="nav__links" aria-label="Main">
-    <a href="#design">The Designs</a>
-    <a href="#gallery">Gallery</a>
-    <a href="#palette">Palette</a>
-    <a href="#book">Booking</a>
-  </nav>
-  <a class="btn btn--small" href="#book">Book a Seat</a>
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="#top">Lumière<span>Nail Studio</span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="#services">Services</a>
+      <a href="#reference">Reference Gallery</a>
+      <a href="#photos">Salon Photos</a>
+      <a href="#book" class="btn btn-sm">Book Now</a>
+    </nav>
+  </div>
 </header>
 
 <main id="top">
 
-  <!-- ============ AD HERO ============ -->
-  <section class="hero">
-    <div class="hero__head">
-      <p class="eyebrow">Maison Ongles · Premium Nail Atelier</p>
-      <h1>Luxury Nail Extensions</h1>
-      <p class="hero__sub"><em>Elegance at Your Fingertips</em></p>
-    </div>
-
-    <div class="hero__stage" aria-hidden="true">
-      <div class="glow"></div>
-      <div class="beam"></div>
-      <div class="vignette"></div>
-      <div class="hand">
-        <!-- Pinky — champagne glitter + crystals -->
-        <div class="finger finger--pinky">
-          <div class="nail nail--pinky">
-            <span class="shimmer"></span>
-            <span class="glitter-band"></span>
-            <span class="crystal"></span><span class="crystal"></span><span class="crystal"></span>
-          </div>
+  <!-- HERO -->
+  <section class="hero section">
+    <div class="wrap hero-in">
+      <div class="hero-copy">
+        <p class="hero-kicker">Nail artistry, since 2016</p>
+        <h1>Hands that tell<br />a quieter story.</h1>
+        <p class="hero-sub">Bespoke manicures, editorial nail art and a library of 500 reference designs — matched to your shape, finish and shade.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#book">Book an appointment</a>
+          <a class="btn btn-ghost" href="#reference">Browse 500 designs</a>
         </div>
-        <!-- Ring — 3D floral + pearl -->
-        <div class="finger finger--ring">
-          <div class="nail nail--ring">
-            <span class="shimmer"></span>
-            <span class="flower"><i></i><i></i><i></i><i></i><i></i><b></b></span>
-          </div>
-        </div>
-        <!-- Middle — rose-gold chrome -->
-        <div class="finger finger--middle">
-          <div class="nail nail--middle">
-            <span class="shimmer shimmer--chrome"></span>
-          </div>
-        </div>
-        <!-- Index — white French tip -->
-        <div class="finger finger--index">
-          <div class="nail nail--index">
-            <span class="tip"></span><span class="shimmer"></span>
-          </div>
-        </div>
-        <!-- Thumb — glossy nude pink -->
-        <div class="finger finger--thumb">
-          <div class="nail nail--thumb">
-            <span class="shimmer"></span>
-          </div>
-        </div>
-        <div class="palm"></div>
-        <div class="ring-jewel"></div>
       </div>
-      <p class="stage-caption">Studio render · swap in 4K photography when available</p>
-    </div>
-
-    <div class="hero__body">
-      <p class="hero__lead">
-        Long, sculpted almond extensions — a glossy nude-pink base, crisp ivory
-        French tips, rose-gold chrome, sparkling crystals and hand-sculpted 3D
-        florals, finished under professional salon light.
-      </p>
-      <div class="hero__actions">
-        <a class="btn" href="#book">Reserve this set</a>
-        <a class="link-quiet" href="#gallery">Browse 500 reference designs ↓</a>
+      <div class="hero-stage" aria-hidden="true">
+        <div class="stage-frame">
+          <div class="stage-nail rn rn--hero"></div>
+        </div>
       </div>
-      <ul class="hero__facts" aria-label="Set specifications">
-        <li><strong>Almond</strong><span>shape</span></li>
-        <li><strong>XL</strong><span>length</span></li>
-        <li><strong>Gel-X</strong><span>method</span></li>
-        <li><strong>500</strong><span>references</span></li>
-        <li><strong>3.5 hrs</strong><span>in chair</span></li>
-      </ul>
+    </div>
+    <!-- small photo strip under the hero -->
+    <div class="wrap hero-strip" id="heroStrip" aria-label="Salon photos"></div>
+  </section>
+
+  <!-- SERVICES -->
+  <section class="section" id="services">
+    <div class="wrap">
+      <h2 class="sec-title">Services</h2>
+      <div class="card-grid">
+        <article class="card">
+          <h3>Signature Manicure</h3>
+          <p>Cuticle care, shaping, buff and a glossy finish in your choice of shade. 60 minutes.</p>
+          <p class="price">Rs 3,500</p>
+        </article>
+        <article class="card">
+          <h3>Gel Extensions</h3>
+          <p>Lightweight gel extensions sculpted to your ideal length and shape. Lasts 3–4 weeks.</p>
+          <p class="price">Rs 6,500</p>
+        </article>
+        <article class="card">
+          <h3>Signature Nail Art</h3>
+          <p>Hand-painted art, chrome, crystals or florals — designed with you in the chair.</p>
+          <p class="price">Rs 4,500+</p>
+        </article>
+      </div>
     </div>
   </section>
 
-  <!-- ============ DESIGNS ============ -->
-  <section class="section" id="design">
-    <p class="eyebrow">Nail by nail</p>
-    <h2>Five signatures, one flawless set</h2>
-    <div class="bento">
-      <article class="card">
-        <span class="card__no">01</span>
-        <h3>Glossy Nude Pink</h3>
-        <p>A milky blush builder gel, self-levelled in three thin coats and cured to a wet-look, glass-like shine.</p>
-        <span class="swatch" style="--c:#f2d3d0"></span>
-      </article>
-      <article class="card">
-        <span class="card__no">02</span>
-        <h3>White French Tip</h3>
-        <p>A hand-drawn smile line in translucent ivory — thin at the sides, softly curved at the centre of the free edge.</p>
-        <span class="swatch" style="--c:#faf4ec"></span>
-      </article>
-      <article class="card">
-        <span class="card__no">03</span>
-        <h3>Rose-Gold Chrome</h3>
-        <p>Molten metallic pigment rubbed over a black gel base for a mirror-finish rose-gold glow on the middle finger.</p>
-        <span class="swatch" style="--c:#e2a37e"></span>
-      </article>
-      <article class="card">
-        <span class="card__no">04</span>
-        <h3>3D Floral &amp; Pearl</h3>
-        <p>Acrylic petals sculpted at the cuticle — a rose in bloom with a lustrous pearl heart, sealed under high-gloss top coat.</p>
-        <span class="swatch" style="--c:#e6b7c1"></span>
-      </article>
-      <article class="card">
-        <span class="card__no">05</span>
-        <h3>Glitter &amp; Crystals</h3>
-        <p>Micro-fine champagne glitter veiled on the pinky, crowned with three faceted crystal toppers that catch every light.</p>
-        <span class="swatch" style="--c:#e9cfa8"></span>
-      </article>
-      <article class="card card--cta">
-        <h3>Want this exact set?</h3>
-        <p>Seats are limited to four clients per day to keep every detail perfect.</p>
-        <a class="btn btn--light" href="#book">Book your appointment</a>
-      </article>
+  <!-- REFERENCE GALLERY (500 designs, generated swatches) -->
+  <section class="section" id="reference">
+    <div class="wrap">
+      <h2 class="sec-title">Reference Gallery</h2>
+      <p class="sec-sub">500 designs — filter by shape and finish, then save your favourites to show us in the chair.</p>
+      <div class="chip-row" id="shapeChips" role="group" aria-label="Filter by shape"></div>
+      <div class="chip-row" id="finishChips" role="group" aria-label="Filter by finish"></div>
+      <p class="ref-count" id="refCount" aria-live="polite"></p>
+      <div class="ref-grid" id="refGrid"></div>
+      <div class="load-wrap">
+        <button class="btn btn-ghost" id="loadMore" type="button">Load more designs</button>
+      </div>
     </div>
   </section>
 
-  <!-- ============ REFERENCE GALLERY (500 designs) ============ -->
-  <section class="section section--tinted" id="gallery">
-    <p class="eyebrow">Reference library</p>
-    <h2>500 signature designs</h2>
-    <p class="gallery-intro">
-      A curated reference library of nail-extension looks. Every swatch is drawn
-      live in your browser as a colour-and-finish concept — filter by shape and
-      finish, then screenshot your favourites to show us in the chair.
-    </p>
-
-    <div class="ref-filters">
-      <div class="filter-group">
-        <span class="filter-label">Shape</span>
-        <div class="chip-row" id="shapeChips" role="group" aria-label="Filter by shape"></div>
-      </div>
-      <div class="filter-group">
-        <span class="filter-label">Finish</span>
-        <div class="chip-row" id="finishChips" role="group" aria-label="Filter by finish"></div>
-      </div>
-    </div>
-
-    <p class="ref-count" id="refCount" role="status"></p>
-    <div class="ref-grid" id="refGrid"></div>
-    <div class="ref-more">
-      <button class="btn" id="loadMore" type="button">Load more designs</button>
+  <!-- SALON PHOTOS -->
+  <section class="section" id="photos">
+    <div class="wrap">
+      <h2 class="sec-title">Salon in pictures</h2>
+      <p class="sec-sub">A look inside the studio — the chairs, the light, the little details.</p>
+      <div class="photo-grid" id="photoGrid"></div>
     </div>
   </section>
 
-  <!-- ============ PALETTE ============ -->
-  <section class="section" id="palette">
-    <p class="eyebrow">Salon palette</p>
-    <h2>Shades in this set</h2>
-    <ul class="palette">
-      <li><span style="--c:#f6e4e0"></span>Blush Veil — base</li>
-      <li><span style="--c:#faf4ec"></span>Ivory Silk — tips</li>
-      <li><span style="--c:#e2a37e"></span>Rose-Gold Chrome</li>
-      <li><span style="--c:#e9cfa8"></span>Champagne Dust — glitter</li>
-      <li><span style="--c:#e6b7c1"></span>Rosalie — florals</li>
-      <li><span style="--c:#d9c3ae"></span>Soft Beige — backdrop</li>
-    </ul>
-  </section>
-
-  <!-- ============ BOOKING ============ -->
-  <section class="section section--tinted" id="book">
-    <p class="eyebrow">Appointments</p>
-    <h2>Reserve the Luxury Set</h2>
-    <form class="book" id="bookForm" novalidate>
-      <div class="field">
-        <label for="name">Your name</label>
-        <input id="name" name="name" type="text" autocomplete="name" required placeholder="Amelia Laurent" />
+  <!-- BOOKING -->
+  <section class="section" id="book">
+    <div class="wrap book-wrap">
+      <div class="book-copy">
+        <h2 class="sec-title">Book your visit</h2>
+        <p>Tell us what you have in mind — we will confirm your slot by phone or WhatsApp within a few hours.</p>
+        <ul class="book-points">
+          <li>Open Tuesday to Sunday, 11am – 8pm</li>
+          <li>Free design consultation with every booking</li>
+          <li>Walk-ins welcome, appointments prioritised</li>
+        </ul>
       </div>
-      <div class="field">
-        <label for="date">Preferred date</label>
-        <input id="date" name="date" type="date" required />
-      </div>
-      <div class="field">
-        <label for="length">Length</label>
-        <select id="length" name="length">
-          <option>Medium almond</option>
-          <option selected>Long almond (as shown)</option>
-          <option>XL almond</option>
-        </select>
-      </div>
-      <button class="btn" type="submit">Request appointment</button>
-      <p class="form-msg" id="formMsg" role="status"></p>
-    </form>
-    <p class="note">Demo form — requests are saved in this browser only (localStorage).</p>
+      <form class="card book" id="bookForm" novalidate>
+        <div class="field">
+          <label for="bName">Your name</label>
+          <input id="bName" name="name" type="text" autocomplete="name" required />
+        </div>
+        <div class="field">
+          <label for="bPhone">Phone / WhatsApp</label>
+          <input id="bPhone" name="phone" type="tel" autocomplete="tel" required />
+        </div>
+        <div class="field">
+          <label for="bService">Service</label>
+          <select id="bService" name="service" required>
+            <option value="">Choose a service…</option>
+            <option>Signature Manicure</option>
+            <option>Gel Extensions</option>
+            <option>Signature Nail Art</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="bDate">Preferred date</label>
+          <input id="bDate" name="date" type="date" required />
+        </div>
+        <div class="field">
+          <label for="bNote">Anything else? (optional)</label>
+          <textarea id="bNote" name="note" rows="3" placeholder="A design number from the gallery, a shade you love…"></textarea>
+        </div>
+        <button class="btn btn-full" type="submit">Request appointment</button>
+        <p class="form-msg" id="formMsg" role="status"></p>
+      </form>
+    </div>
   </section>
 
 </main>
 
-<footer class="footer">
-  <p>Maison Ongles · Nail Atelier — premium salon advertisement concept</p>
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <p class="brand">Lumière<span>Nail Studio</span></p>
+    <p>Street 12, Gulberg — Lahore · Tue–Sun 11am–8pm · 0300 000 0000</p>
+  </div>
 </footer>
+
+<!-- Lightbox for salon photos -->
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lb-close" id="lbClose" type="button" aria-label="Close photo">&times;</button>
+  <figure class="lb-body">
+    <img id="lbImg" src="" alt="" />
+    <figcaption id="lbCap"></figcaption>
+  </figure>
+</div>
 
 <script src="js/app.js"></script>
 <script src="js/gallery-data.js"></script>
 <script src="js/gallery.js"></script>
+<script src="js/photos.js"></script>
 </body>
 </html>
