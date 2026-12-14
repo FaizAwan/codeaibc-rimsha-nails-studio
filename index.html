@@ -1,166 +1,139 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Glow Nail Studio — Nail Salon &amp; Booking</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/photos.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nail Extension Collection — Premium Nail Salon Catalogue</title>
+  <meta name="description" content="Premium nail extension catalogue: French, acrylic, gel, ombre, chrome, glitter, 3D art, cat eye, marble and bridal nail designs." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/photos.css" />
 </head>
 <body>
 
-<!-- ===== Header ===== -->
-<header class="site-head">
-  <div class="wrap head-in">
-    <a class="logo" href="index.html">Glow <span>Nail Studio</span></a>
-    <nav class="nav" id="nav">
-      <a href="#services">Services</a>
-      <a href="#gallery">Gallery</a>
-      <a href="#book">Book</a>
+  <!-- ===== Top bar ===== -->
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">N</span>
+      <span class="brand-name">Luxe<span>Nails</span></span>
+    </a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#collection">Collection</a>
+      <a href="#photos">Gallery</a>
+      <a href="#book" class="book">Book Appointment</a>
     </nav>
-    <a class="btn btn-sm head-cta" href="#book">Book now</a>
-    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false">
-      <span></span><span></span><span></span>
-    </button>
-  </div>
-</header>
+  </header>
 
-<!-- ===== Hero ===== -->
-<section class="hero">
-  <div class="wrap hero-in">
-    <div class="hero-copy">
-      <p class="kicker">Nail care, done beautifully</p>
-      <h1>Hands that get noticed, for all the right reasons.</h1>
-      <p class="lede">Manicures, gel, extensions and spa care in a calm, spotless studio. Walk out with nails you can't stop looking at.</p>
-      <div class="hero-actions">
-        <a class="btn" href="#book">Book an appointment</a>
-        <a class="btn btn-ghost" href="#gallery">See our work</a>
+  <!-- ===== Hero ===== -->
+  <section class="section hero" id="top">
+    <div class="hero-inner">
+      <p class="eyebrow">Premium Nail Salon &middot; Est. 2015</p>
+      <h1 class="hero-title">Nail Extension<br />Collection</h1>
+      <p class="hero-sub">
+        A curated catalogue of ten signature nail extension styles —
+        from timeless French tips to dazzling chrome and bridal art.
+        Every design photographed in detail, crafted by our master nail artists.
+      </p>
+      <div class="hero-cta">
+        <a href="#collection" class="btn btn-gold">View Catalogue</a>
+        <a href="#book" class="btn btn-line">Book Appointment</a>
       </div>
-      <ul class="hero-points">
-        <li>Hygiene-first tools</li>
-        <li>Long-lasting gel</li>
-        <li>Walk-ins welcome</li>
-      </ul>
+      <!-- Strip of featured nail photos (filled by js/photos.js) -->
+      <div class="hero-strip" id="heroStrip" aria-label="Featured nail designs"></div>
     </div>
-    <div class="hero-stage" aria-hidden="true">
-      <div class="stage-card sc-a"><span class="shine"></span></div>
-      <div class="stage-card sc-b"><span class="shine"></span></div>
-      <div class="stage-card sc-c"><span class="shine"></span></div>
+  </section>
+
+  <!-- ===== Catalogue grid ===== -->
+  <section class="section" id="collection">
+    <div class="section-head">
+      <p class="eyebrow">The Catalogue</p>
+      <h2 class="section-title">Signature Designs</h2>
+      <p class="section-sub">Ten styles, each with its own photograph. Click any design to view it full size.</p>
     </div>
-  </div>
-</section>
-
-<!-- ===== Photo strip under hero ===== -->
-<div class="strip" id="heroStrip" aria-label="Salon photos"></div>
-
-<!-- ===== Services ===== -->
-<section class="section" id="services">
-  <div class="wrap">
-    <h2 class="sec-title">Services &amp; prices</h2>
-    <p class="sec-lede">Clear pricing, no surprises. Every service includes shaping, cuticle care and a finish you choose.</p>
-    <div class="cards" id="svcCards">
-      <article class="card">
-        <h3>Classic manicure</h3>
-        <p class="price">Rs 1,200</p>
-        <p>Shape, cuticle care, buff and a glossy polish. The everyday reset your hands deserve.</p>
-      </article>
-      <article class="card">
-        <h3>Gel colour</h3>
-        <p class="price">Rs 2,000</p>
-        <p>Chip-free gel that lasts 2–3 weeks. Huge shade wall, from nudes to bolds.</p>
-      </article>
-      <article class="card">
-        <h3>Extensions &amp; tips</h3>
-        <p class="price">Rs 3,500</p>
-        <p>Natural-looking length with acrylic or gel tips, sculpted and finished to your shape.</p>
-      </article>
-      <article class="card">
-        <h3>Spa pedicure</h3>
-        <p class="price">Rs 1,800</p>
-        <p>Soak, scrub, mask and massage. Leave walking on air — sandals optional.</p>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- ===== Gallery (real photos) ===== -->
-<section class="section section-alt" id="gallery">
-  <div class="wrap">
-    <h2 class="sec-title">Salon in pictures</h2>
-    <p class="sec-lede">A look inside the studio and our recent sets. Tap any photo to view it big.</p>
+    <!-- Catalogue cards (filled by js/photos.js) -->
     <div class="photo-grid" id="photoGrid"></div>
-  </div>
-</section>
+  </section>
 
-<!-- ===== Booking ===== -->
-<section class="section" id="book">
-  <div class="wrap book">
-    <div class="book-copy">
-      <h2 class="sec-title">Book your visit</h2>
-      <p class="sec-lede">Pick a service and time — we'll confirm on WhatsApp within an hour. This demo saves your booking in this browser only.</p>
-      <ul class="book-points">
-        <li>Open Mon–Sat, 11am–8pm</li>
-        <li>Free parking behind the studio</li>
-        <li>Card, cash and wallet accepted</li>
-      </ul>
+  <!-- ===== Photo gallery (same nail photos, larger) ===== -->
+  <section class="section section-alt" id="photos">
+    <div class="section-head">
+      <p class="eyebrow">Salon Gallery</p>
+      <h2 class="section-title">Nail Art Gallery</h2>
+      <p class="section-sub">A closer look at our most-loved nail extension looks.</p>
     </div>
-    <form class="book-form" id="bookForm" novalidate>
-      <div class="field">
-        <label for="bfName">Your name</label>
-        <input id="bfName" name="name" type="text" autocomplete="name" required placeholder="Ayesha K.">
+    <div class="photo-grid" id="galleryGrid"></div>
+  </section>
+
+  <!-- ===== Booking ===== -->
+  <section class="section" id="book">
+    <div class="book-wrap card">
+      <div class="book-info">
+        <p class="eyebrow">Appointments</p>
+        <h2 class="section-title">Book Your Set</h2>
+        <p class="section-sub">
+          Choose your favourite design from the catalogue and reserve a chair.
+          We will confirm your appointment within a few hours.
+        </p>
+        <ul class="book-points">
+          <li>Free design consultation with every full set</li>
+          <li>Premium, cruelty-free products only</li>
+          <li>Gentle, hygienic and certified nail artists</li>
+        </ul>
       </div>
-      <div class="field">
-        <label for="bfPhone">Phone / WhatsApp</label>
-        <input id="bfPhone" name="phone" type="tel" autocomplete="tel" required placeholder="03xx-xxxxxxx">
-      </div>
-      <div class="field">
-        <label for="bfSvc">Service</label>
-        <select id="bfSvc" name="service" required>
-          <option value="">Choose a service…</option>
-          <option>Classic manicure</option>
-          <option>Gel colour</option>
-          <option>Extensions &amp; tips</option>
-          <option>Spa pedicure</option>
-        </select>
-      </div>
-      <div class="field-row">
+      <form id="bookForm" class="book-form" novalidate>
         <div class="field">
-          <label for="bfDate">Date</label>
-          <input id="bfDate" name="date" type="date" required>
+          <label for="bfName">Your name</label>
+          <input id="bfName" name="name" type="text" autocomplete="name" required placeholder="Ayesha Khan" />
         </div>
         <div class="field">
-          <label for="bfTime">Time</label>
-          <input id="bfTime" name="time" type="time" required>
+          <label for="bfPhone">Phone number</label>
+          <input id="bfPhone" name="phone" type="tel" autocomplete="tel" required placeholder="0300 1234567" />
         </div>
-      </div>
-      <button class="btn btn-full" type="submit">Request booking</button>
-      <p class="form-msg" id="formMsg" role="status" aria-live="polite"></p>
-    </form>
+        <div class="field">
+          <label for="bfDesign">Nail design</label>
+          <select id="bfDesign" name="design" required>
+            <option value="">Select a design…</option>
+            <option>French Nail Extensions</option>
+            <option>Acrylic Nail Extensions</option>
+            <option>Gel Nail Extensions</option>
+            <option>Ombre Nail Extensions</option>
+            <option>Chrome Nail Extensions</option>
+            <option>Glitter Nail Extensions</option>
+            <option>3D Nail Art</option>
+            <option>Cat Eye Nails</option>
+            <option>Marble Nail Art</option>
+            <option>Bridal Nail Extensions</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="bfDate">Preferred date</label>
+          <input id="bfDate" name="date" type="date" required />
+        </div>
+        <button type="submit" class="btn btn-gold btn-full">Request Appointment</button>
+        <p id="formMsg" class="form-msg" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===== Footer ===== -->
+  <footer class="footer">
+    <p class="footer-brand">Luxe<span>Nails</span></p>
+    <p class="footer-note">Nail Extension Collection &middot; Premium salon-quality nail art</p>
+    <p class="footer-copy">&copy; <span id="year"></span> LuxeNails Studio. All rights reserved.</p>
+  </footer>
+
+  <!-- ===== Lightbox ===== -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Nail design photo" hidden>
+    <button class="lb-close" id="lbClose" type="button" aria-label="Close photo">&times;</button>
+    <figure class="lb-figure">
+      <img id="lbImg" src="" alt="" />
+      <figcaption id="lbCap" class="lb-cap"></figcaption>
+    </figure>
   </div>
-</section>
 
-<!-- ===== Footer ===== -->
-<footer class="foot">
-  <div class="wrap foot-in">
-    <p class="logo">Glow <span>Nail Studio</span></p>
-    <p>Open Mon–Sat 11am–8pm · Shop 4, Rose Arcade · 0300-0000000</p>
-    <p class="foot-note">Demo site — bookings save in your browser only.</p>
-  </div>
-</footer>
-
-<!-- ===== Lightbox ===== -->
-<div class="lightbox" id="lightbox" hidden>
-  <button class="lb-close" id="lbClose" aria-label="Close photo">&times;</button>
-  <figure class="lb-body">
-    <img id="lbImg" src="" alt="">
-    <figcaption id="lbCap"></figcaption>
-  </figure>
-</div>
-
-<script src="js/app.js"></script>
-<script src="js/photos.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/photos.js"></script>
 </body>
 </html>
