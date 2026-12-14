@@ -1,134 +1,129 @@
 /* ============================================================
-   Nail Extension Collection — catalogue data & rendering
-   Each design has its OWN unique photo (seeded placeholders —
-   replace the `src` links with real salon photos when ready).
+   NAIL EXTENSION COLLECTION - photo data + rendering
+   Har design ki apni unique photo, naam photo ke saath.
    ============================================================ */
 
-// 10 signature designs, every one with a different photograph
-const DESIGNS = [
-  { name: "French Nail Extensions",  tag: "Classic",   seed: "nail-french-01",  cap: "French Nail Extensions — timeless white tips on a soft nude base." },
-  { name: "Acrylic Nail Extensions", tag: "Durable",   seed: "nail-acrylic-02", cap: "Acrylic Nail Extensions — elegant, sculpted and long-lasting." },
-  { name: "Gel Nail Extensions",     tag: "Glossy",    seed: "nail-gel-03",     cap: "Gel Nail Extensions — high-shine, lightweight gel finish." },
-  { name: "Ombre Nail Extensions",   tag: "Soft",      seed: "nail-ombre-04",   cap: "Ombre Nail Extensions — a soft pink-to-white baby boomer blend." },
-  { name: "Chrome Nail Extensions",  tag: "Mirror",    seed: "nail-chrome-05",  cap: "Chrome Nail Extensions — liquid-metal mirror shine." },
-  { name: "Glitter Nail Extensions", tag: "Sparkle",   seed: "nail-glitter-06", cap: "Glitter Nail Extensions — sparkling fine-glitter overlay." },
-  { name: "3D Nail Art",             tag: "Artistry",  seed: "nail-3d-07",      cap: "3D Nail Art — sculpted floral art with delicate detailing." },
-  { name: "Cat Eye Nails",           tag: "Magnetic",  seed: "nail-cateye-08",  cap: "Cat Eye Nails — magnetic velvet line with a gemstone gleam." },
-  { name: "Marble Nail Art",         tag: "Luxe",      seed: "nail-marble-09",  cap: "Marble Nail Art — luxurious veined marble with gold accents." },
-  { name: "Bridal Nail Extensions",  tag: "Bridal",    seed: "nail-bridal-10",  cap: "Bridal Nail Extensions — elegant pearl-and-gold bridal set." }
+const PHOTOS = [
+  { name: "French Nail Extensions",  tag: "Classic white tips",      seed: "frenchnails01" },
+  { name: "Acrylic Nail Extensions", tag: "Elegant & durable",       seed: "acrylicnails02" },
+  { name: "Gel Nail Extensions",     tag: "Glossy high-shine",       seed: "gelnails03" },
+  { name: "Ombre Nail Extensions",   tag: "Soft pink to white",      seed: "ombrenails04" },
+  { name: "Chrome Nail Extensions",  tag: "Mirror metallic finish",  seed: "chromenails05" },
+  { name: "Glitter Nail Extensions", tag: "Sparkling luxury",        seed: "glitternails06" },
+  { name: "3D Nail Art",             tag: "Sculpted floral design",  seed: "nailart3d07" },
+  { name: "Cat Eye Nails",           tag: "Magnetic velvet effect",  seed: "cateyenails08" },
+  { name: "Marble Nail Art",         tag: "Luxurious stone swirl",   seed: "marblenails09" },
+  { name: "Bridal Nail Extensions",  tag: "Elegant bridal set",      seed: "bridalnails10" }
 ];
 
-// Unique placeholder photo URL per design (swap with real photos later)
-function src(seed, w, h) {
-  return "https://picsum.photos/seed/" + encodeURIComponent(seed) + "/" + w + "/" + h;
+/* Full image URL for a photo (replace seed with your own photo link) */
+function src(p, w, h) {
+  return "https://picsum.photos/seed/" + p.seed + "/" + w + "/" + h;
 }
 
-// Build one catalogue card (photo + name side-by-side block)
-function nailCard(design) {
-  const card = document.createElement("figure");
+/* Catalogue card: photo LEFT, naam RIGHT (side by side) */
+function nailCard(p, i) {
+  const card = document.createElement("article");
   card.className = "photo-card reveal";
-  card.setAttribute("tabindex", "0");
-  card.setAttribute("role", "button");
-  card.setAttribute("aria-label", "View photo: " + design.name);
 
-  const img = document.createElement("img");
-  img.className = "ph-img";
-  img.src = src(design.seed, 600, 750);
-  img.alt = design.name + " — nail design photograph";
-  img.width = 600;
-  img.height = 750;
-  img.loading = "lazy";
+  card.innerHTML =
+    '<div class="ph-img">' +
+      '<img src="' + src(p, 600, 600) + '" alt="' + p.name + ' nail design" width="600" height="600" loading="lazy">' +
+    '</div>' +
+    '<div class="ph-body">' +
+      '<span class="ph-num">' + String(i + 1).padStart(2, "0") + '</span>' +
+      '<h3 class="ph-cap">' + p.name + '</h3>' +
+      '<p class="ph-tag">' + p.tag + '</p>' +
+      '<button class="ph-view" type="button">View Photo</button>' +
+    '</div>';
 
-  const body = document.createElement("figcaption");
-  body.className = "ph-body";
-
-  const cap = document.createElement("span");
-  cap.className = "ph-cap";
-  cap.textContent = design.name;          // textContent — safe for any name
-
-  const tag = document.createElement("span");
-  tag.className = "ph-tag";
-  tag.textContent = design.tag;
-
-  body.appendChild(cap);
-  body.appendChild(tag);
-  card.appendChild(img);
-  card.appendChild(body);
-
-  const open = () => openLightbox(design);
-  card.addEventListener("click", open);
-  card.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
-  });
-
+  /* Poori card click par lightbox khulti hai */
+  card.addEventListener("click", function () { open(p, i); });
   return card;
 }
 
-// Featured strip in the hero (first 4 designs)
+/* Hero strip: pehli 4 designs ki chhoti photos */
 function renderStrip() {
   const strip = document.getElementById("heroStrip");
   if (!strip) return;
-  DESIGNS.slice(0, 4).forEach((d) => {
-    const tile = document.createElement("div");
-    tile.className = "hp";
-    const img = document.createElement("img");
-    img.src = src(d.seed, 450, 600);
-    img.alt = d.name;
-    img.width = 450;
-    img.height = 600;
-    img.loading = "lazy";
-    const label = document.createElement("span");
-    label.textContent = d.name;
-    tile.appendChild(img);
-    tile.appendChild(label);
-    strip.appendChild(tile);
+  strip.innerHTML = "";
+  PHOTOS.slice(0, 4).forEach(function (p) {
+    const fig = document.createElement("div");
+    fig.className = "hp";
+    fig.innerHTML =
+      '<img src="' + src(p, 400, 500) + '" alt="' + p.name + '" width="400" height="500" loading="lazy">' +
+      '<span>' + p.name + '</span>';
+    strip.appendChild(fig);
   });
 }
 
-// Main catalogue grid (all 10 designs)
+/* Main catalogue grid: photo + naam side by side */
 function renderGrid() {
   const grid = document.getElementById("photoGrid");
   if (!grid) return;
-  DESIGNS.forEach((d) => grid.appendChild(nailCard(d)));
+  grid.innerHTML = "";
+  PHOTOS.forEach(function (p, i) { grid.appendChild(nailCard(p, i)); });
+  observeReveals(grid);
 }
 
-// Gallery section — same unique photos, larger view
+/* Extra gallery grid (same cards) */
 function renderGallery() {
   const grid = document.getElementById("galleryGrid");
   if (!grid) return;
-  DESIGNS.forEach((d) => grid.appendChild(nailCard(d)));
+  grid.innerHTML = "";
+  PHOTOS.forEach(function (p, i) { grid.appendChild(nailCard(p, i)); });
+  observeReveals(grid);
 }
 
-// ---------- Lightbox ----------
-function openLightbox(design) {
-  const box = document.getElementById("lightbox");
+/* ---------- Lightbox ---------- */
+function openLightbox(p, i) {
+  const lb = document.getElementById("lightbox");
   const img = document.getElementById("lbImg");
   const cap = document.getElementById("lbCap");
-  if (!box || !img || !cap) return;
-  img.src = src(design.seed, 1000, 1250);
-  img.alt = design.name;
-  cap.textContent = design.cap;
-  box.hidden = false;
-  document.body.style.overflow = "hidden";
-  document.getElementById("lbClose")?.focus();
+  if (!lb || !img || !cap) return;
+  img.src = src(p, 1000, 1000);
+  img.alt = p.name;
+  cap.textContent = p.name + " - " + p.tag;
+  lb.classList.add("open");
+  lb.setAttribute("aria-hidden", "false");
+  lb.dataset.index = i;
 }
 
 function closeLightbox() {
-  const box = document.getElementById("lightbox");
-  if (!box) return;
-  box.hidden = true;
-  document.body.style.overflow = "";
+  const lb = document.getElementById("lightbox");
+  if (!lb) return;
+  lb.classList.remove("open");
+  lb.setAttribute("aria-hidden", "true");
 }
 
-// ---------- Init ----------
-renderStrip();
-renderGrid();
-renderGallery();
+/* Short alias used by cards */
+function open(p, i) { openLightbox(p, i); }
 
-document.getElementById("lbClose")?.addEventListener("click", closeLightbox);
-document.getElementById("lightbox")?.addEventListener("click", (e) => {
-  if (e.target.id === "lightbox") closeLightbox();
-});
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") closeLightbox();
+/* Reveal-on-scroll helper (app.js ka observer use karta hai agar maujood ho) */
+function observeReveals(root) {
+  if (!root) return;
+  const items = root.querySelectorAll(".reveal");
+  if (typeof IntersectionObserver === "undefined") {
+    items.forEach(function (el) { el.classList.add("in"); });
+    return;
+  }
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.15 });
+  items.forEach(function (el) { io.observe(el); });
+}
+
+/* ---------- Boot ---------- */
+document.addEventListener("DOMContentLoaded", function () {
+  renderStrip();
+  renderGrid();
+  renderGallery();
+
+  const lb = document.getElementById("lightbox");
+  const btn = document.getElementById("lbClose");
+  if (btn) btn.addEventListener("click", closeLightbox);
+  if (lb) lb.addEventListener("click", function (e) { if (e.target === lb) closeLightbox(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeLightbox(); });
 });
