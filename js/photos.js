@@ -1,113 +1,105 @@
-// js/photos.js — photo gallery + lightbox (sirf nail-art photos)
-// Real photos lane ke liye har item ka "src" apni image ke link se badal dein.
+/* Nail art photos: hero strip + grid + lightbox.
+   Real photos ke liye sirf PHOTOS array ke src links apni images se badlein. */
+(function () {
+  "use strict";
 
-const PHOTOS = [
-  { src: "https://picsum.photos/seed/nail-red-gloss/800/800",  cap: "Classic red gel nails" },
-  { src: "https://picsum.photos/seed/nail-french-tip/800/800", cap: "French tips, clean finish" },
-  { src: "https://picsum.photos/seed/nail-ombre/800/800",      cap: "Ombre glitter set" },
-  { src: "https://picsum.photos/seed/nail-bridal/800/800",     cap: "Bridal nail art" },
-  { src: "https://picsum.photos/seed/nail-matte-nude/800/800", cap: "Matte nude collection" },
-  { src: "https://picsum.photos/seed/nail-chrome/800/800",     cap: "Chrome mirror finish" },
-  { src: "https://picsum.photos/seed/nail-marble/800/800",     cap: "Marble effect nails" },
-  { src: "https://picsum.photos/seed/nail-stud/800/800",       cap: "Studded accent nails" },
-  { src: "https://picsum.photos/seed/nail-pastel/800/800",     cap: "Pastel spring set" },
-  { src: "https://picsum.photos/seed/nail-gold/800/800",       cap: "Black matte with gold" },
-  { src: "https://picsum.photos/seed/nail-neon/800/800",       cap: "Neon summer tips" },
-  { src: "https://picsum.photos/seed/nail-pearl/800/800",      cap: "Pearl accent nails" }
-];
+  // Seeded picsum placeholders (replace src with your own nail photos)
+  var PHOTOS = [
+    { src: "https://picsum.photos/seed/nail1/600/600",  cap: "French tips with gold accent" },
+    { src: "https://picsum.photos/seed/nail2/600/600",  cap: "Matte maroon classic set" },
+    { src: "https://picsum.photos/seed/nail3/600/600",  cap: "Baby pink gel polish" },
+    { src: "https://picsum.photos/seed/nail4/600/600",  cap: "Glitter ombre nails" },
+    { src: "https://picsum.photos/seed/nail5/600/600",  cap: "Minimal nude line art" },
+    { src: "https://picsum.photos/seed/nail6/600/600",  cap: "Red stiletto acrylics" },
+    { src: "https://picsum.photos/seed/nail7/600/600",  cap: "Bridal stone work set" },
+    { src: "https://picsum.photos/seed/nail8/600/600",  cap: "Pastel chrome finish" },
+    { src: "https://picsum.photos/seed/nail9/600/600",  cap: "White floral hand paint" },
+    { src: "https://picsum.photos/seed/nail10/600/600", cap: "Black glossy almond nails" },
+    { src: "https://picsum.photos/seed/nail11/600/600", cap: "Navy blue with silver foil" },
+    { src: "https://picsum.photos/seed/nail12/600/600", cap: "Peach cat-eye gel nails" }
+  ];
 
-// Photo ka src nikalne ke liye chhota helper
-function src(p) {
-  return p.src;
-}
-
-// Ek gallery card banao (caption textContent me hai, XSS safe)
-function nailCard(p, i) {
-  const card = document.createElement("button");
-  card.type = "button";
-  card.className = "photo-card";
-  card.setAttribute("aria-label", "Bara view: " + p.cap);
-
-  const img = document.createElement("img");
-  img.src = src(p);
-  img.alt = p.cap;
-  img.loading = "lazy";
-  img.width = 800;
-  img.height = 800;
-
-  const cap = document.createElement("span");
-  cap.className = "ph-cap";
-  cap.textContent = p.cap;
-
-  card.append(img, cap);
-  card.addEventListener("click", function () { openLightbox(i); });
-  return card;
-}
-
-// Hero strip me sirf pehli 5 nail photos
-function renderStrip() {
-  const strip = document.getElementById("heroStrip");
-  if (!strip) return;
-  strip.innerHTML = "";
-  PHOTOS.slice(0, 5).forEach(function (p, i) {
-    const img = document.createElement("img");
-    img.className = "hp";
-    img.src = src(p);
-    img.alt = p.cap;
-    img.loading = "lazy";
-    img.width = 400;
-    img.height = 400;
-    img.addEventListener("click", function () { openLightbox(i); });
-    strip.appendChild(img);
-  });
-}
-
-// Poora grid (12 nail photos)
-function renderGrid() {
-  const grid = document.getElementById("photoGrid");
-  if (!grid) return;
-  grid.innerHTML = "";
-  PHOTOS.forEach(function (p, i) {
-    grid.appendChild(nailCard(p, i));
-  });
-}
-
-// Lightbox kholo (bara view + caption)
-function openLightbox(i) {
-  const box = document.getElementById("lightbox");
-  const img = document.getElementById("lbImg");
-  const cap = document.getElementById("lbCap");
-  if (!box || !img || !cap) return;
-  const p = PHOTOS[i];
-  img.src = src(p);
-  img.alt = p.cap;
-  cap.textContent = p.cap;
-  box.classList.add("open");
-  box.setAttribute("aria-hidden", "false");
-}
-
-// Lightbox band karo
-function closeLightbox() {
-  const box = document.getElementById("lightbox");
-  if (!box) return;
-  box.classList.remove("open");
-  box.setAttribute("aria-hidden", "true");
-}
-
-// Wiring: close button, background click, Esc key
-document.addEventListener("DOMContentLoaded", function () {
-  renderStrip();
-  renderGrid();
-
-  const closeBtn = document.getElementById("lbClose");
-  const box = document.getElementById("lightbox");
-  if (closeBtn) closeBtn.addEventListener("click", closeLightbox);
-  if (box) {
-    box.addEventListener("click", function (e) {
-      if (e.target === box) closeLightbox();
-    });
+  function src(i, size) {
+    // size "full" gives the big lightbox image
+    return size === "full"
+      ? PHOTOS[i].src.replace("/600/600", "/1000/1000")
+      : PHOTOS[i].src;
   }
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") closeLightbox();
+
+  // One grid card (also used by the hero strip)
+  function nailCard(i, extraClass) {
+    var card = document.createElement("button");
+    card.type = "button";
+    card.className = "photo-card " + (extraClass || "");
+    card.setAttribute("aria-label", "View photo: " + PHOTOS[i].cap);
+
+    var img = document.createElement("img");
+    img.src = src(i);
+    img.alt = PHOTOS[i].cap;
+    img.loading = "lazy";
+    img.width = 600;
+    img.height = 600;
+
+    var cap = document.createElement("span");
+    cap.className = "ph-cap";
+    cap.textContent = PHOTOS[i].cap;
+
+    card.appendChild(img);
+    card.appendChild(cap);
+    card.addEventListener("click", function () { openLightbox(i); });
+    return card;
+  }
+
+  // Small strip under the hero (first 4 photos)
+  function renderStrip() {
+    var strip = document.getElementById("heroStrip");
+    if (!strip) return;
+    strip.innerHTML = "";
+    for (var i = 0; i < 4; i++) strip.appendChild(nailCard(i, "hp"));
+  }
+
+  // Main nail gallery grid
+  function renderGrid() {
+    var grid = document.getElementById("photoGrid");
+    if (!grid) return;
+    grid.innerHTML = "";
+    PHOTOS.forEach(function (_p, i) { grid.appendChild(nailCard(i, "")); });
+  }
+
+  // Lightbox: big view
+  function openLightbox(i) {
+    var lb = document.getElementById("lightbox");
+    var img = document.getElementById("lbImg");
+    var cap = document.getElementById("lbCap");
+    if (!lb || !img || !cap) return;
+    img.src = src(i, "full");
+    img.alt = PHOTOS[i].cap;
+    cap.textContent = PHOTOS[i].cap;
+    lb.hidden = false;
+    lb.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeLightbox() {
+    var lb = document.getElementById("lightbox");
+    if (!lb) return;
+    lb.hidden = true;
+    lb.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  }
+
+  // Wire close button + Esc key
+  document.addEventListener("DOMContentLoaded", function () {
+    var closeBtn = document.getElementById("lbClose");
+    var lb = document.getElementById("lightbox");
+    if (closeBtn) closeBtn.addEventListener("click", closeLightbox);
+    if (lb) lb.addEventListener("click", function (e) {
+      if (e.target === lb) closeLightbox();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closeLightbox();
+    });
+    renderStrip();
+    renderGrid();
   });
-});
+})();
