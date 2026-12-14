@@ -1,229 +1,112 @@
-/* ============================================================
-   NAIL EXTENSION COLLECTION - catalogue styles
-   Photo LEFT, naam RIGHT (side-by-side card layout)
-   ============================================================ */
+/* LuxeNails — catalogue cards, strip, gallery & lightbox (coquette) */
 
 /* ---------- Hero strip ---------- */
 .hero-strip {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--gap, 16px);
-  max-width: 1100px;
-  margin: 0 auto 48px;
-  padding: 0 20px;
+  margin-top: clamp(36px, 6vw, 60px);
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  max-width: 880px; margin-left: auto; margin-right: auto; padding: 0 20px;
 }
-
 .hp {
-  position: relative;
-  border-radius: var(--radius, 14px);
-  overflow: hidden;
-  aspect-ratio: 4 / 5;
-  box-shadow: var(--shadow, 0 10px 30px rgba(0, 0, 0, 0.08));
+  background: var(--white); border: 1px solid var(--line);
+  border-radius: var(--radius-sm); padding: 8px;
+  display: grid; gap: 6px; text-align: center;
+  transition: box-shadow .2s var(--ease), transform .2s var(--ease);
 }
+.hp:hover { box-shadow: var(--shadow-soft); transform: translateY(-3px); }
+.hp svg { width: 100%; aspect-ratio: 32 / 23; height: auto; border-radius: 9px; }
+.hp span { font-size: .78rem; color: var(--muted); line-height: 1.3; }
 
-.hp img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
+/* ---------- Catalogue cards (photo left, name right) ---------- */
+.photo-grid { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: 36px; }
 
-.hp span {
-  position: absolute;
-  inset: auto 0 0 0;
-  padding: 10px 12px;
-  font-size: 0.8rem;
-  color: var(--white, #fff);
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.55), transparent);
-}
-
-/* ---------- Catalogue grid ---------- */
-.photo-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 0 20px;
-}
-
-/* Card: photo left, name right */
 .photo-card {
-  display: flex;
-  align-items: stretch;
-  background: var(--surface, #fff);
-  border: 1px solid var(--border, #f0dfe4);
-  border-radius: var(--radius, 14px);
-  overflow: hidden;
-  box-shadow: var(--shadow, 0 10px 30px rgba(0, 0, 0, 0.08));
-  cursor: pointer;
-  transition: transform 0.25s ease-out, box-shadow 0.25s ease-out;
-  min-width: 0;
+  display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+  align-items: center; gap: 18px;
+  background: var(--white); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 14px;
+  cursor: pointer; text-align: left; font: inherit; color: inherit;
+  transition: box-shadow .25s var(--ease), transform .25s var(--ease), border-color .25s var(--ease);
 }
+.photo-card:hover { box-shadow: 0 16px 40px rgba(201, 138, 143, .22); transform: translateY(-3px); border-color: var(--rose); }
 
-.photo-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
-}
+.ph-img { min-width: 0; }
+.ph-img svg { width: 100%; aspect-ratio: 32 / 23; height: auto; border-radius: 12px; }
 
-.photo-card:focus-visible {
-  outline: 3px solid var(--gold, #c9a24b);
-  outline-offset: 3px;
-}
-
-.ph-img {
-  flex: 0 0 45%;
-  min-width: 0;
-}
-
-.ph-img img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  aspect-ratio: 1 / 1;
-}
-
-.ph-body {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 6px;
-  padding: 20px 18px;
-}
-
+.ph-body { min-width: 0; display: grid; gap: 6px; padding-right: 6px; }
 .ph-num {
-  font-size: 0.75rem;
-  color: var(--gold, #c9a24b);
-  letter-spacing: 0.08em;
+  font-family: var(--font-display); font-size: .95rem; color: var(--gold);
+  letter-spacing: .08em;
 }
-
 .ph-cap {
-  font-family: var(--font-display, "Cormorant Garamond", serif);
-  font-size: clamp(1.25rem, 2.2vw, 1.6rem);
-  line-height: 1.2;
-  color: var(--text, #3d2b2f);
-  overflow-wrap: break-word;
-  margin: 0;
+  font-family: var(--font-display); font-size: clamp(1.25rem, 2.4vw, 1.6rem);
+  color: var(--ink); line-height: 1.2; overflow-wrap: break-word;
 }
-
-.ph-tag {
-  font-size: 0.9rem;
-  color: var(--muted, #8a6f76);
-  margin: 0;
-}
-
+.ph-tag { font-size: .9rem; color: var(--muted); }
 .ph-view {
-  margin-top: 10px;
-  align-self: flex-start;
-  padding: 8px 16px;
-  min-height: 44px;
-  border: 1px solid var(--gold, #c9a24b);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--gold, #c9a24b);
-  font: inherit;
-  font-size: 0.85rem;
-  cursor: pointer;
-  transition: background 0.2s ease-out, color 0.2s ease-out;
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: .88rem; color: var(--rose-deep); margin-top: 4px;
+  transition: color .2s var(--ease);
 }
+.ph-view svg { width: 20px; flex: 0 0 20px; }
+.photo-card:hover .ph-view { color: var(--cherry); }
 
-.ph-view:hover {
-  background: var(--gold, #c9a24b);
-  color: var(--white, #fff);
+/* ---------- Gallery ---------- */
+.gallery-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px; margin-top: 32px;
 }
+.gallery-grid .photo-card { grid-template-columns: 1fr; gap: 10px; padding: 10px; }
+.gallery-grid .ph-body { padding: 4px 6px 8px; }
+.gallery-grid .ph-view { display: none; }
 
 /* ---------- Lightbox ---------- */
 .lightbox {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  background: rgba(40, 20, 26, 0.9);
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.25s ease-out, visibility 0.25s ease-out;
-  z-index: 100;
-  padding: 24px;
+  position: fixed; inset: 0; z-index: 100;
+  display: grid; place-items: center; padding: 20px;
+  opacity: 0; visibility: hidden;
+  transition: opacity .25s var(--ease), visibility .25s var(--ease);
 }
-
-.lightbox.open {
-  opacity: 1;
-  visibility: visible;
+.lightbox.open { opacity: 1; visibility: visible; }
+.lightbox-backdrop { position: absolute; inset: 0; background: rgba(61, 47, 44, .55); }
+.lightbox-panel {
+  position: relative; background: var(--cream);
+  border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 18px; max-width: 560px; width: 100%;
+  box-shadow: var(--shadow-lift);
+  transform: translateY(10px); transition: transform .25s var(--ease);
 }
-
-.lightbox img {
-  max-width: min(90vw, 640px);
-  max-height: 70vh;
-  border-radius: var(--radius, 14px);
-  object-fit: contain;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
-}
-
-.lb-cap {
-  color: var(--white, #fff);
-  font-family: var(--font-display, "Cormorant Garamond", serif);
-  font-size: 1.3rem;
-  text-align: center;
-}
-
+.lightbox.open .lightbox-panel { transform: none; }
+.lb-art svg { width: 100%; aspect-ratio: 32 / 23; height: auto; border-radius: 12px; }
+.lb-cap { font-family: var(--font-display); font-size: 1.3rem; margin: 12px 4px 0; }
 .lb-close {
-  position: absolute;
-  top: 18px;
-  right: 18px;
-  width: 44px;
-  height: 44px;
-  border: none;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.15);
-  color: var(--white, #fff);
-  font-size: 1.4rem;
-  cursor: pointer;
+  position: absolute; top: -14px; right: -14px;
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--white);
+  color: var(--ink); font-size: 1.4rem; line-height: 1; cursor: pointer;
+  box-shadow: var(--shadow-soft);
+  transition: color .2s var(--ease), border-color .2s var(--ease);
 }
-
-.lb-close:focus-visible {
-  outline: 3px solid var(--gold, #c9a24b);
-  outline-offset: 2px;
-}
-
-/* ---------- Reveal animation ---------- */
-.reveal {
-  opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 0.4s ease-out, transform 0.4s ease-out;
-}
-
-.reveal.in {
-  opacity: 1;
-  transform: none;
-}
+.lb-close:hover { color: var(--cherry); border-color: var(--cherry); }
 
 /* ---------- Responsive ---------- */
-@media (max-width: 860px) {
+@media (min-width: 640px) {
+  .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 639px) {
   .hero-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-
-@media (max-width: 640px) {
-  .photo-grid { grid-template-columns: 1fr; }
-
-  /* Mobile par bhi photo + naam side by side, bas chhota */
-  .ph-img { flex-basis: 42%; }
-  .ph-body { padding: 14px 12px; }
-  .ph-view { padding: 6px 12px; }
+@media (min-width: 1024px) {
+  .gallery-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
-
+@media (max-width: 480px) {
+  .photo-card { grid-template-columns: minmax(0, 150px) minmax(0, 1fr); gap: 12px; padding: 10px; }
+}
 @media (max-width: 380px) {
-  /* Bahut chhoti screen par stack ho jana theek hai */
-  .photo-card { flex-direction: column; }
-  .ph-img img { aspect-ratio: 4 / 3; }
+  .photo-card { grid-template-columns: 1fr; }
+  .ph-body { padding: 2px 6px 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .photo-card, .reveal, .lightbox, .ph-view { transition: none; }
-  .reveal { opacity: 1; transform: none; }
+  .photo-card, .hp, .lightbox, .lightbox-panel { transition: none; }
+  .photo-card:hover, .hp:hover { transform: none; }
 }
