@@ -7,6 +7,7 @@
   --muted: #8a7666;
   --rose: #e6b7c1;
   --rose-deep: #c98d9c;
+  --rosegold: #e2a37e;
   --gold: #c9a86a;
   --border: #e3d4c4;
   --radius: 18px;
@@ -31,8 +32,11 @@ body {
 }
 
 h1, h2, h3 { font-family: "Cormorant Garamond", serif; font-weight: 500; line-height: 1.05; }
-h1 { font-size: clamp(2.8rem, 7vw, 5.2rem); letter-spacing: -.01em; }
-h1 em { font-style: italic; color: var(--rose-deep); }
+h1 {
+  font-size: clamp(2.6rem, 7.5vw, 5.6rem);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
 h2 { font-size: clamp(2rem, 4.5vw, 3.2rem); margin-bottom: 2rem; }
 
 .eyebrow {
@@ -77,21 +81,27 @@ h2 { font-size: clamp(2rem, 4.5vw, 3.2rem); margin-bottom: 2rem; }
 }
 .btn:hover { background: #57453a; transform: translateY(-2px); }
 .btn--small { padding: .55rem 1.2rem; font-size: .72rem; }
+.btn--light { background: var(--surface); color: var(--ink); }
+.btn--light:hover { background: #fff; }
 .link-quiet { color: var(--muted); text-decoration: underline; text-underline-offset: 4px; }
 
-/* ============ Hero ============ */
+/* ============ Ad hero ============ */
 .hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(2rem, 5vw, 5rem);
-  padding: clamp(3rem, 7vw, 6rem) clamp(1.2rem, 5vw, 4rem);
-  max-width: 1280px; margin: 0 auto;
+  max-width: 1100px; margin: 0 auto;
+  padding: clamp(3rem, 6vw, 5rem) clamp(1.2rem, 5vw, 4rem) clamp(2rem, 5vw, 4rem);
+  text-align: center;
 }
-.hero__lead { max-width: 46ch; color: var(--muted); font-size: 1.05rem; margin: 1.4rem 0 2rem; }
-.hero__actions { display: flex; align-items: center; gap: 1.4rem; flex-wrap: wrap; margin-bottom: 2.4rem; }
+.hero__sub {
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(1.35rem, 3vw, 2rem);
+  color: var(--rose-deep);
+  letter-spacing: .05em;
+  margin-top: .6rem;
+}
+.hero__lead { max-width: 52ch; margin: 0 auto 1.8rem; color: var(--muted); font-size: 1.05rem; }
+.hero__actions { display: flex; align-items: center; justify-content: center; gap: 1.4rem; flex-wrap: wrap; margin-bottom: 2.4rem; }
 .hero__facts {
-  display: flex; gap: 2.2rem; list-style: none; flex-wrap: wrap;
+  display: flex; gap: 2.2rem; justify-content: center; list-style: none; flex-wrap: wrap;
   border-top: 1px solid var(--border); padding-top: 1.4rem;
 }
 .hero__facts strong { display: block; font-family: "Cormorant Garamond", serif; font-size: 1.5rem; font-weight: 600; }
@@ -100,9 +110,12 @@ h2 { font-size: clamp(2rem, 4.5vw, 3.2rem); margin-bottom: 2rem; }
 /* ---- Stage / lighting ---- */
 .hero__stage {
   position: relative;
-  min-height: 560px;
+  min-height: 640px;
   display: grid; place-items: center;
-  background: linear-gradient(160deg, #f7ece0 0%, #e9d8c6 55%, #dcc7b2 100%);
+  margin-bottom: 2.5rem;
+  background:
+    radial-gradient(60% 45% at 50% 18%, #fbf1e4 0%, transparent 70%),
+    linear-gradient(165deg, #f6ebdd 0%, #e9d6c1 55%, #d9c1a9 100%);
   border-radius: 28px;
   box-shadow: var(--shadow);
   overflow: hidden;
@@ -110,70 +123,89 @@ h2 { font-size: clamp(2rem, 4.5vw, 3.2rem); margin-bottom: 2rem; }
 .glow {
   position: absolute; inset: -20%;
   background:
-    radial-gradient(38% 30% at 62% 22%, rgba(255,255,255,.85) 0%, transparent 70%),
-    radial-gradient(45% 40% at 30% 80%, rgba(230,183,193,.28) 0%, transparent 70%);
+    radial-gradient(38% 30% at 50% 16%, rgba(255,255,255,.9) 0%, transparent 70%),
+    radial-gradient(45% 40% at 22% 82%, rgba(230,183,193,.3) 0%, transparent 70%),
+    radial-gradient(40% 36% at 82% 78%, rgba(226,163,126,.22) 0%, transparent 70%);
   animation: breathe 7s ease-in-out infinite alternate;
 }
 @keyframes breathe { from { opacity: .75; } to { opacity: 1; } }
+.beam {
+  position: absolute; top: -12%; left: 50%; transform: translateX(-50%) rotate(14deg);
+  width: 220px; height: 130%;
+  background: linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,0) 70%);
+  filter: blur(24px);
+}
 .stage-caption {
   position: absolute; bottom: .9rem; left: 0; right: 0;
   text-align: center; font-size: .68rem; letter-spacing: .18em;
   text-transform: uppercase; color: rgba(60,47,40,.45);
 }
 
-/* ---- Hand ---- */
-.hand { position: relative; width: 300px; height: 460px; transform: rotate(-8deg); }
+/* ---- Hand: elegant fan pose ---- */
+.hand { position: relative; width: 360px; height: 500px; transform: rotate(-4deg); }
+.hand::after { /* soft realistic shadow under the hand */
+  content: ""; position: absolute; bottom: -26px; left: 8%;
+  width: 84%; height: 44px;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(90,60,40,.42), transparent 72%);
+  filter: blur(12px);
+}
 .palm {
   position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
-  width: 190px; height: 190px;
+  width: 200px; height: 195px;
   background: linear-gradient(150deg, #f4ddc9, #e8c4ab 70%, #d8ab8f);
   border-radius: 46% 54% 40% 40% / 60% 60% 40% 40%;
   box-shadow: inset -14px -10px 30px rgba(160,110,80,.28), inset 10px 10px 24px rgba(255,255,255,.5);
 }
-.finger { position: absolute; bottom: 150px; }
+.finger { position: absolute; bottom: 150px; transform-origin: bottom center; }
 .finger::after { /* finger body */
   content: ""; position: absolute; inset: 26px 0 0 0;
   background: linear-gradient(150deg, #f4ddc9, #e6c0a6 75%, #d5a789);
   border-radius: 40px;
   box-shadow: inset -8px -6px 18px rgba(160,110,80,.3), inset 6px 6px 14px rgba(255,255,255,.55);
 }
-.finger--pinky  { left: 8px;   width: 44px; height: 190px; }
-.finger--ring   { left: 62px;  width: 50px; height: 265px; }
-.finger--middle { left: 120px; width: 52px; height: 290px; }
-.finger--index  { left: 180px; width: 48px; height: 255px; }
-.finger--thumb  { left: 224px; bottom: 120px; width: 52px; height: 190px; transform: rotate(28deg); transform-origin: bottom left; }
+.finger--pinky  { left: 4px;   width: 46px; height: 214px; transform: rotate(-16deg); }
+.finger--ring   { left: 70px;  width: 52px; height: 296px; transform: rotate(-6deg); }
+.finger--middle { left: 140px; width: 54px; height: 316px; }
+.finger--index  { left: 210px; width: 50px; height: 280px; transform: rotate(7deg); }
+.finger--thumb  { left: 262px; bottom: 128px; width: 54px; height: 205px; transform: rotate(34deg); }
 
-/* ---- Nail: almond silhouette ---- */
+/* ---- Nail: almond silhouette, free edge pointing up ---- */
 .nail {
   position: absolute; top: 0; left: 50%; transform: translateX(-50%);
-  width: 78%; height: 88px;
+  width: 78%; height: 90px;
   background:
-    radial-gradient(120% 90% at 30% 20%, rgba(255,255,255,.75) 0%, transparent 45%),
-    linear-gradient(160deg, #f7dcd8 0%, #f2cfc9 55%, #eabfb8 100%);
-  border-radius: 50% 50% 50% 50% / 78% 78% 30% 30%;
-  clip-path: polygon(0 22%, 8% 6%, 30% 0, 70% 0, 92% 6%, 100% 22%, 100% 78%, 50% 100%, 0 78%);
-  box-shadow: 0 6px 14px rgba(120, 70, 50, .25), inset 0 -6px 10px rgba(200,130,110,.25);
+    radial-gradient(120% 90% at 30% 78%, rgba(255,255,255,.7) 0%, transparent 45%),
+    linear-gradient(0deg, #eabfb8 0%, #f2cfc9 45%, #f7dcd8 100%);
+  clip-path: polygon(50% 0%, 80% 8%, 94% 26%, 100% 52%, 96% 74%, 86% 90%, 68% 98%, 50% 100%, 32% 98%, 14% 90%, 4% 74%, 0% 52%, 6% 26%, 20% 8%);
+  box-shadow: 0 6px 14px rgba(120, 70, 50, .22), inset 0 6px 10px rgba(200,130,110,.22);
   z-index: 2;
 }
 .nail--pinky  { height: 66px; }
-.nail--ring   { height: 96px; }
-.nail--middle { height: 104px; }
-.nail--index  { height: 92px; }
-.nail--thumb  { height: 78px; width: 86%; }
+.nail--ring   { height: 100px; }
+.nail--middle { height: 108px; }
+.nail--index  { height: 94px; }
+.nail--thumb  { height: 82px; width: 86%; }
 
-/* French tip — soft ivory smile line at the free edge */
+/* White French tip — ivory smile line at the free edge (top) */
 .tip {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 34%;
-  background: linear-gradient(180deg, rgba(250,244,236,0) 0%, #faf4ec 30%, #fdf9f3 100%);
-  clip-path: polygon(0 40%, 12% 12%, 32% 0, 68% 0, 88% 12%, 100% 40%, 100% 100%, 0 100%);
-  border-radius: inherit;
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, #fdf9f3 0%, #faf4ec 30%, rgba(250,244,236,.55) 38%, rgba(250,244,236,0) 46%);
 }
 /* glossy highlight streak */
 .shimmer {
-  position: absolute; top: 8%; left: 18%; width: 16%; height: 62%;
+  position: absolute; top: 10%; left: 20%; width: 16%; height: 58%;
   background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,255,255,0));
   border-radius: 50%; filter: blur(1px);
 }
+.shimmer--chrome { height: 70%; width: 20%; background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,.05)); }
+
+/* rose-gold chrome finish on the middle nail */
+.nail--middle {
+  background:
+    radial-gradient(120% 80% at 30% 16%, rgba(255,255,255,.85) 0%, transparent 40%),
+    linear-gradient(135deg, #fbe3d3 0%, #edb088 22%, #f8d8c0 40%, #d9976f 58%, #f3c9ac 76%, #c9805c 100%);
+}
+
 /* glitter veil */
 .glitter-band {
   position: absolute; inset: 0;
@@ -188,13 +220,25 @@ h2 { font-size: clamp(2rem, 4.5vw, 3.2rem); margin-bottom: 2rem; }
 }
 @keyframes sparkle { from { opacity: .55; } to { opacity: 1; } }
 
-/* ---- 3D flower ---- */
+/* crystal toppers on the pinky */
+.crystal {
+  position: absolute; width: 8px; height: 8px;
+  background: linear-gradient(135deg, #ffffff 0%, #d8eef5 45%, #a9cdd9 100%);
+  transform: rotate(45deg);
+  box-shadow: 0 1px 3px rgba(120,90,110,.4);
+  animation: sparkle 2.8s ease-in-out infinite alternate;
+}
+.crystal:nth-of-type(1) { top: 34%; left: 22%; }
+.crystal:nth-of-type(2) { top: 52%; left: 52%; width: 6px; height: 6px; }
+.crystal:nth-of-type(3) { top: 20%; left: 58%; width: 7px; height: 7px; }
+
+/* ---- 3D flower with pearl heart ---- */
 .flower {
-  position: absolute; bottom: 12%; left: 50%;
-  width: 34px; height: 34px; transform: translateX(-50%);
+  position: absolute; bottom: 10%; left: 50%;
+  width: 36px; height: 36px; transform: translateX(-50%);
 }
 .flower i {
-  position: absolute; left: 50%; top: 50%; width: 13px; height: 13px;
+  position: absolute; left: 50%; top: 50%; width: 14px; height: 14px;
   background: linear-gradient(140deg, #f0c9d2, #e0a4b2);
   border-radius: 80% 20% 80% 20%;
   transform-origin: 0 0;
@@ -206,19 +250,19 @@ h2 { font-size: clamp(2rem, 4.5vw, 3.2rem); margin-bottom: 2rem; }
 .flower i:nth-child(4) { transform: rotate(216deg) translate(6px, -6px); }
 .flower i:nth-child(5) { transform: rotate(288deg) translate(6px, -6px); }
 .flower b {
-  position: absolute; left: 50%; top: 50%; width: 9px; height: 9px;
+  position: absolute; left: 50%; top: 50%; width: 10px; height: 10px;
   transform: translate(-50%, -50%);
   background: radial-gradient(circle at 35% 35%, #fff, #e9d9b8 70%);
   border-radius: 50%; box-shadow: 0 1px 3px rgba(120,80,60,.4);
 }
-.flower--mini { transform: translateX(-50%) scale(.7); }
-.flower--alt { transform: translateX(-50%) scale(.85) rotate(30deg); }
 
+/* rose-gold ring jewel on the ring finger */
 .ring-jewel {
-  position: absolute; left: 66px; bottom: 208px;
-  width: 54px; height: 12px; border-radius: 999px;
-  background: linear-gradient(180deg, #f4e3b8, #c9a86a);
-  box-shadow: 0 3px 8px rgba(120,90,40,.4);
+  position: absolute; left: 76px; bottom: 236px;
+  width: 56px; height: 12px; border-radius: 999px;
+  background: linear-gradient(180deg, #f7d9c9, #d9976f);
+  box-shadow: 0 3px 8px rgba(140,90,60,.4);
+  transform: rotate(-6deg);
   z-index: 3;
 }
 .ring-jewel::after {
@@ -236,10 +280,7 @@ h2 { font-size: clamp(2rem, 4.5vw, 3.2rem); margin-bottom: 2rem; }
 }
 .section--tinted > * { max-width: 1080px; margin-left: auto; margin-right: auto; }
 
-.bento {
-  display: grid; gap: 1.2rem;
-  grid-template-columns: repeat(2, 1fr);
-}
+.bento { display: grid; gap: 1.2rem; grid-template-columns: repeat(3, 1fr); }
 .card {
   background: var(--surface); border: 1px solid var(--border);
   border-radius: var(--radius); padding: 1.8rem;
@@ -247,18 +288,26 @@ h2 { font-size: clamp(2rem, 4.5vw, 3.2rem); margin-bottom: 2rem; }
   transition: transform .25s var(--ease), box-shadow .25s var(--ease);
 }
 .card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
-.card h3 { font-size: 1.5rem; margin-bottom: .5rem; }
+.card__no {
+  font-family: "Cormorant Garamond", serif; font-size: 1.1rem;
+  color: var(--gold); letter-spacing: .2em;
+}
+.card h3 { font-size: 1.5rem; margin: .3rem 0 .5rem; }
 .card p { color: var(--muted); font-size: .95rem; }
-.card--wide { grid-column: span 2; }
+.card--cta {
+  background: var(--ink); border-color: var(--ink); color: var(--surface);
+  display: flex; flex-direction: column; justify-content: center; gap: 1rem;
+}
+.card--cta h3 { color: var(--surface); }
+.card--cta p { color: rgba(253,249,244,.75); }
+.card--cta .btn { align-self: flex-start; }
 .swatch {
   display: block; width: 44px; height: 44px; border-radius: 50%;
   background: var(--c); margin-top: 1.1rem;
   border: 3px solid #fff; box-shadow: 0 3px 8px rgba(90,66,50,.25);
 }
 
-.palette {
-  display: flex; gap: 1.4rem; list-style: none; flex-wrap: wrap;
-}
+.palette { display: flex; gap: 1.4rem; list-style: none; flex-wrap: wrap; }
 .palette li {
   display: flex; align-items: center; gap: .7rem;
   font-size: .85rem; letter-spacing: .06em; color: var(--muted);
@@ -302,16 +351,16 @@ h2 { font-size: clamp(2rem, 4.5vw, 3.2rem); margin-bottom: 2rem; }
 
 /* ============ Responsive ============ */
 @media (max-width: 900px) {
-  .hero { grid-template-columns: 1fr; }
-  .hero__stage { min-height: 480px; order: -1; }
-  .hand { transform: rotate(-8deg) scale(.9); }
+  .bento { grid-template-columns: repeat(2, 1fr); }
+  .hero__stage { min-height: 540px; }
+  .hand { transform: rotate(-4deg) scale(.88); }
 }
 @media (max-width: 640px) {
   .nav__links { display: none; }
   .bento { grid-template-columns: 1fr; }
-  .card--wide { grid-column: auto; }
-  .hand { transform: rotate(-8deg) scale(.78); }
-  .hero__stage { min-height: 420px; }
+  .hero__stage { min-height: 440px; }
+  .hand { transform: rotate(-4deg) scale(.72); }
+  .hero__facts { gap: 1.4rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
