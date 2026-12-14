@@ -1,365 +1,286 @@
-/* =========================================================
-   LuxeNails — realistic SVG nail artwork catalogue
-   All imagery is self-contained inline SVG (data URIs),
-   no external photo requests. ids/classes match the graph:
-   #heroStrip #photoGrid #galleryGrid #lightbox #lbImg
-   #lbCap #lbClose · .photo-card .ph-img .ph-body .ph-num
-   .ph-cap .ph-tag .ph-view .hp .reveal .in .open
-   ========================================================= */
+/* ============================================================
+   LuxeNails — catalogue artwork + lightbox
+   Each design can show a REAL photo: put its URL in `img`.
+   If `img` is empty (or fails to load), the self-contained
+   SVG nail illustration is used instead — never a broken image.
+   ============================================================ */
 
-/* ---------- shared geometry ---------- */
+'use strict';
 
-// Almond nail silhouette (front view, tip at top)
+/* ---------- shared SVG helpers ---------- */
+
+// Almond nail path on a 200x320 canvas (tip pointing down)
 function nailPath() {
-  return 'M160 184 C160 132 172 94 200 78 C228 94 240 132 240 184 C240 194 224 200 200 200 C176 200 160 194 160 184 Z';
-}
-const NAIL = nailPath();
-const FINGER = 'M118 302 L118 198 C118 128 148 72 200 62 C252 72 282 128 282 198 L282 302 Z';
-
-/* ---------- hand-drawn motif helpers (1.5px strokes) ---------- */
-
-function mBow(x, y, s, c) {
-  return `<g transform="translate(${x} ${y}) scale(${s})" stroke="${c}" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M0 0 C-9 -8 -19 -7 -19 1 C-19 8 -8 7 0 0 Z" fill="${c}" fill-opacity=".14"/>
-    <path d="M0 0 C9 -8 19 -7 19 1 C19 8 8 7 0 0 Z" fill="${c}" fill-opacity=".14"/>
-    <path d="M-1 1 C-5 7 -9 12 -13 15"/>
-    <path d="M1 1 C5 7 9 12 13 15"/>
-    <ellipse rx="2.8" ry="2.4" fill="${c}" stroke="none"/>
-  </g>`;
+  return 'M62,34 Q100,6 138,34 L138,196 Q138,262 100,276 Q62,262 62,196 Z';
 }
 
-function mHeart(x, y, s, c) {
-  return `<g transform="translate(${x} ${y}) scale(${s})">
-    <path d="M0 3 C-0.6 1 -3 -1.2 -5 0.4 C-7.2 2 -5 5.6 0 8.6 C5 5.6 7.2 2 5 0.4 C3 -1.2 0.6 1 0 3 Z"
-      fill="${c}" fill-opacity=".18" stroke="${c}" stroke-width="1.4" stroke-linejoin="round"/>
-  </g>`;
+function mBow(x, y, s, col) {
+  return '<path d="M' + x + ' ' + y + ' q-' + (9 * s) + ' -' + (7 * s) + ' -' + (9 * s) + ' ' + (2 * s) +
+    ' q0 ' + (7 * s) + ' ' + (9 * s) + ' ' + (2 * s) +
+    ' q' + (9 * s) + ' ' + (7 * s) + ' ' + (9 * s) + ' -' + (2 * s) +
+    ' q0 -' + (7 * s) + ' -' + (9 * s) + ' -' + (2 * s) +
+    ' q' + (5 * s) + ' ' + (4 * s) + ' 0 ' + (6 * s) +
+    ' q-' + (5 * s) + ' ' + (2 * s) + ' 0 ' + (6 * s) + ' z"' +
+    ' fill="none" stroke="' + col + '" stroke-width="1.6" stroke-linejoin="round"/>';
 }
 
-function mCherry(x, y, s, u) {
-  return `<g transform="translate(${x} ${y}) scale(${s})">
-    <path d="M-5 2 C-6 -6 -1 -12 5 -14" stroke="#3e7d4f" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-    <path d="M6 0 C5 -8 3 -12 5 -14" stroke="#3e7d4f" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-    <path d="M5 -14 C10 -17 14 -14 15 -9 C10 -8 6 -10 5 -14 Z" fill="#4f9163"/>
-    <circle cx="-5" cy="7" r="5.5" fill="url(#ch${u})"/>
-    <circle cx="6" cy="5" r="5" fill="url(#ch${u})"/>
-    <circle cx="-7" cy="5" r="1.4" fill="#fff" opacity=".85"/>
-    <circle cx="4.6" cy="3.4" r="1.2" fill="#fff" opacity=".85"/>
-  </g>`;
+function mHeart(x, y, s, col) {
+  return '<path d="M' + x + ' ' + (y + 4 * s) +
+    ' c-' + (6 * s) + ' -' + (5 * s) + ' -' + (12 * s) + ' 0 -' + (6 * s) + ' ' + (6 * s) +
+    ' l' + (6 * s) + ' ' + (5 * s) + ' l' + (6 * s) + ' -' + (5 * s) +
+    ' c' + (6 * s) + ' -' + (6 * s) + ' 0 -' + (11 * s) + ' -' + (6 * s) + ' -' + (6 * s) + ' z"' +
+    ' fill="' + col + '"/>';
 }
 
-function mRhinestone(x, y, r, c, u) {
-  const g = c === 'g' ? `ry${u}` : `rg${u}`;
-  return `<g transform="translate(${x} ${y})">
-    <ellipse cx="0" cy="${r * 0.55}" rx="${r * 1.15}" ry="${r * 0.9}" fill="#7a4a3a" opacity=".28" filter="url(#bl${u})"/>
-    <circle r="${r}" fill="url(#${g})" stroke="#fff" stroke-opacity=".75" stroke-width=".7"/>
-    <circle cx="${-r * 0.3}" cy="${-r * 0.3}" r="${r * 0.28}" fill="#fff" opacity=".9"/>
-    ${mSparkle(r * 0.95, -r * 0.95, 0.5, '#fff', 0.9)}
-  </g>`;
+function mCherry(x, y, s) {
+  return '<circle cx="' + x + '" cy="' + y + '" r="' + (7 * s) + '" fill="url(#chr)"/>' +
+    '<circle cx="' + (x + 13 * s) + '" cy="' + (y + 4 * s) + '" r="' + (7 * s) + '" fill="url(#chr)"/>' +
+    '<path d="M' + x + ' ' + (y - 7 * s) + ' q' + (2 * s) + ' -' + (10 * s) + ' ' + (10 * s) + ' -' + (12 * s) +
+    ' M' + (x + 13 * s) + ' ' + (y - 3 * s) + ' q-' + (2 * s) + ' -' + (12 * s) + ' -' + (3 * s) + ' -' + (12 * s) + '"' +
+    ' stroke="#3e7d4f" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
 }
 
-function mSparkle(x, y, s, c, o) {
-  return `<path transform="translate(${x} ${y}) scale(${s})"
-    d="M0 -6 C0.8 -1.6 1.6 -0.8 6 0 C1.6 0.8 0.8 1.6 0 6 C-0.8 1.6 -1.6 0.8 -6 0 C-1.6 -0.8 -0.8 -1.6 0 -6 Z"
-    fill="${c}" opacity="${o}"/>`;
+function mRhinestone(x, y, r, id) {
+  return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="url(#rg' + id + ')" stroke="#fff" stroke-width="0.6"/>' +
+    '<path d="M' + (x - r * 0.4) + ' ' + (y - r * 0.4) + ' l' + (r * 0.8) + ' ' + (r * 0.8) +
+    ' M' + (x + r * 0.4) + ' ' + (y - r * 0.4) + ' l-' + (r * 0.8) + ' ' + (r * 0.8) + '"' +
+    ' stroke="#fff" stroke-width="0.7" opacity="0.9"/>';
 }
 
-/* ---------- per-design painters (drawn inside the nail clip) ---------- */
-
-// 1. French: sheer pink, crisp white tip, white bow + rhinestone at the knot
-function bowRhin(u) {
-  return `<path d="M150 124 Q200 102 250 124 L250 50 L150 50 Z" fill="#ffffff"/>
-    ${mBow(200, 144, 0.8, '#ffffff')}
-    ${mRhinestone(200, 144, 2.6, 'w', u)}
-    ${mSparkle(174, 134, 0.5, '#fff', 0.8)}`;
+function mSparkle(x, y, s, col) {
+  return '<path d="M' + x + ' ' + (y - 5 * s) + ' L' + (x + 1.4 * s) + ' ' + (y - 1.4 * s) +
+    ' L' + (x + 5 * s) + ' ' + y + ' L' + (x + 1.4 * s) + ' ' + (y + 1.4 * s) +
+    ' L' + x + ' ' + (y + 5 * s) + ' L' + (x - 1.4 * s) + ' ' + (y + 1.4 * s) +
+    ' L' + (x - 5 * s) + ' ' + y + ' L' + (x - 1.4 * s) + ' ' + (y - 1.4 * s) + ' Z"' +
+    ' fill="' + col + '"/>';
 }
 
-// 2. Cherry: red polka-dot tip, tiny white hearts, red cherries with green stems
-function polkaHearts(u) {
-  const dots = [[170, 112], [186, 98], [204, 104], [222, 110], [196, 90]]
-    .map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="2.8" fill="#fff"/>`).join('');
-  return `<path d="M150 128 Q200 104 250 128 L250 50 L150 50 Z" fill="#c0272d"/>
-    ${dots}
-    ${mHeart(180, 140, 0.8, '#ffffff')}
-    ${mHeart(222, 138, 0.7, '#ffffff')}
-    ${mCherry(200, 166, 0.95, u)}
-    ${mSparkle(168, 88, 0.5, '#fff', 0.8)}`;
+/* ---------- per-design painters (each returns SVG inner markup) ---------- */
+
+function bowRhin(u) { // Image 1: sheer pink, white tip, bow + rhinestone
+  return mBow(100, 96, 2.2, '#fff') + mRhinestone(100, 116, 4, u) + mSparkle(78, 88, 1.1, '#fff');
 }
 
-// 3. Bridal: nude pink, thin white tip line, rhinestone row + two small bows
-function bowsRhinRow(u) {
-  return `<path d="M150 112 Q200 92 250 112 L250 50 L150 50 Z" fill="#ffffff" opacity=".95"/>
-    ${mRhinestone(170, 118, 3, 'w', u)}
-    ${mRhinestone(186, 110, 3, 'w', u)}
-    ${mRhinestone(200, 107, 3.2, 'w', u)}
-    ${mRhinestone(214, 110, 3, 'w', u)}
-    ${mRhinestone(230, 118, 3, 'w', u)}
-    ${mBow(184, 150, 0.5, '#ffffff')}
-    ${mBow(220, 146, 0.45, '#ffffff')}`;
+function polkaHearts(u) { // Image 2: red polka-dot tip, hearts, cherries
+  let d = '';
+  for (let i = 0; i < 5; i++) d += '<circle cx="' + (72 + i * 14) + '" cy="' + 52 + '" r="2.4" fill="#fff"/>';
+  d += mHeart(88, 74, 1.4, '#fff') + mHeart(112, 78, 1.1, '#fff');
+  d += '<g transform="translate(76,120) scale(1.15)">' + mCherry(0, 0, 1) + '</g>';
+  d += mSparkle(124, 120, 1.2, '#fff');
+  return d;
 }
 
-// 4. Gold line minimal
+function bowsRhinRow(u) { // Image 3: nude base, thin tip, bows + rhinestones
+  return mBow(100, 92, 1.8, '#fff') + mRhinestone(84, 60, 3, u) + mRhinestone(116, 60, 3, u) +
+    mRhinestone(100, 52, 2.4, u) + mSparkle(122, 100, 1, '#fff');
+}
+
 function goldLine(u) {
-  return `<path d="M168 124 Q200 104 232 124" stroke="#b98a3d" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-    ${mRhinestone(200, 148, 3, 'g', u)}
-    ${mSparkle(178, 102, 0.45, '#e3bd72', 0.9)}`;
+  return '<path d="M64 74 Q100 60 136 74" stroke="#b98a3d" stroke-width="2.4" fill="none"/>' +
+    mRhinestone(100, 66, 3, u);
 }
 
-// 5. Glitter fade — dense sparkle near the tip, fading down
 function glitter(u) {
-  const sp = [[168, 120, .5, '#fff', .9], [184, 104, .6, '#f3d9a0', .9], [202, 112, .5, '#fff', .7],
-    [220, 100, .55, '#fff', .9], [232, 122, .4, '#f3d9a0', .8], [192, 128, .45, '#fff', .6],
-    [210, 126, .4, '#fff', .7], [176, 92, .45, '#fff', .8]]
-    .map(p => mSparkle(p[0], p[1], p[2], p[3], p[4])).join('');
-  return `<path d="M150 136 Q200 114 250 136 L250 50 L150 50 Z" fill="#ecc2cf"/>
-    <circle cx="178" cy="112" r="1.3" fill="#fff" opacity=".85"/>
-    <circle cx="214" cy="118" r="1.2" fill="#fff" opacity=".8"/>
-    <circle cx="198" cy="100" r="1.2" fill="#fff" opacity=".85"/>
-    ${sp}`;
+  let d = '<path d="M62 40 L138 40 L138 96 Q100 108 62 96 Z" fill="url(#gl' + u + ')"/>';
+  d += mSparkle(84, 62, 1.4, '#fff') + mSparkle(112, 78, 1.1, '#ffe9f0') + mSparkle(98, 50, 0.9, '#fff');
+  return d;
 }
 
-// 6. Blush chrome — diagonal molten streak
 function chromeStreak(u) {
-  return `<path d="M172 176 C182 138 202 104 226 84" stroke="url(#cm${u})" stroke-width="13" fill="none" stroke-linecap="round" opacity=".85" filter="url(#bl${u})"/>
-    <path d="M176 172 C186 138 204 106 224 88" stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8" filter="url(#bl${u})"/>
-    ${mSparkle(222, 92, 0.5, '#fff', 0.9)}`;
+  return '<path d="M70 44 Q100 30 130 44 L130 150 Q100 162 70 150 Z" fill="url(#cm' + u + ')"/>' +
+    mSparkle(100, 90, 1.6, '#fff');
 }
 
-// 7. Cat eye mauve — magnetic light streak
 function catEye(u) {
-  return `<ellipse cx="200" cy="122" rx="46" ry="12" transform="rotate(-22 200 122)" fill="#f2dce8" opacity=".55" filter="url(#bl${u})"/>
-    <path d="M162 140 C180 118 214 104 238 96" stroke="#f7e7f0" stroke-width="3" fill="none" stroke-linecap="round" opacity=".9" filter="url(#bl${u})"/>
-    ${mSparkle(214, 104, 0.5, '#fff', 0.9)}`;
+  return '<ellipse cx="100" cy="96" rx="46" ry="60" fill="url(#ce' + u + ')"/>' +
+    '<path d="M70 120 Q100 96 130 120" stroke="#fff" stroke-width="1.2" opacity="0.7" fill="none"/>';
 }
 
-// 8. Pink marble — soft blotches, pink veins, one gold vein
 function marble(u) {
-  return `<ellipse cx="188" cy="120" rx="26" ry="34" fill="#f0b9c4" opacity=".35" filter="url(#bs${u})"/>
-    <path d="M164 168 C180 150 172 128 190 110 C202 98 210 92 216 80" stroke="#d795a3" stroke-width="2" fill="none" opacity=".65" filter="url(#bl${u})"/>
-    <path d="M232 160 C222 140 236 124 224 104 C218 94 216 88 218 78" stroke="#d795a3" stroke-width="1.6" fill="none" opacity=".55" filter="url(#bl${u})"/>
-    <path d="M176 150 C190 138 206 132 226 128" stroke="#c9a24b" stroke-width="1.3" fill="none" opacity=".7"/>
-    ${mSparkle(206, 96, 0.45, '#fff', 0.8)}`;
+  return '<path d="M66 50 q20 24 -4 48 q26 10 44 -6 q-8 30 22 40" stroke="#c98a8f" stroke-width="2" fill="none" opacity="0.8"/>' +
+    '<path d="M74 150 q30 -18 52 4" stroke="#b98a3d" stroke-width="1.4" fill="none" opacity="0.7"/>' +
+    mSparkle(84, 70, 1, '#fff');
 }
 
-// 9. Rhinestone crown arc + small white bow
 function rhinCrown(u) {
-  return `${mRhinestone(168, 160, 3.4, 'w', u)}
-    ${mRhinestone(184, 150, 3.8, 'w', u)}
-    ${mRhinestone(200, 147, 4, 'w', u)}
-    ${mRhinestone(216, 150, 3.8, 'w', u)}
-    ${mRhinestone(232, 160, 3.4, 'w', u)}
-    ${mBow(200, 120, 0.5, '#ffffff')}`;
+  let d = mBow(100, 88, 1.6, '#c98a8f');
+  for (let i = 0; i < 5; i++) d += mRhinestone(76 + i * 12, 56 + (i % 2) * 6, 3, u);
+  return d;
 }
 
-// 10. Classic sheer gloss — one tiny white heart
-function sheerGloss(u) {
-  return `${mHeart(200, 148, 0.9, '#ffffff')}
-    ${mSparkle(180, 110, 0.45, '#fff', 0.8)}`;
+function sheerGloss() {
+  return mHeart(100, 84, 1.6, 'rgba(255,255,255,.85)') + mSparkle(80, 110, 0.9, '#fff');
 }
 
-/* ---------- catalogue data ---------- */
+/* ---------- full SVG composition ---------- */
 
+function nailArt(i, p) {
+  const u = i; // unique gradient suffix
+  const painters = [bowRhin, polkaHearts, bowsRhinRow, goldLine, glitter,
+    chromeStreak, catEye, marble, rhinCrown, sheerGloss];
+  const art = painters[i % painters.length](u);
+
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 320" role="img" aria-label="' +
+    p.aria + '">' +
+    '<defs>' +
+    '<radialGradient id="bg' + u + '" cx="50%" cy="35%" r="80%">' +
+    '<stop offset="0%" stop-color="#fdf3f1"/><stop offset="100%" stop-color="#f3e2e0"/></radialGradient>' +
+    '<linearGradient id="skin' + u + '" x1="0" y1="0" x2="1" y2="0">' +
+    '<stop offset="0%" stop-color="#eec6bd"/><stop offset="45%" stop-color="#f7ddd6"/>' +
+    '<stop offset="100%" stop-color="#e3b3ac"/></linearGradient>' +
+    '<linearGradient id="nail' + u + '" x1="0" y1="0" x2="1" y2="0">' +
+    '<stop offset="0%" stop-color="' + p.c1 + '"/><stop offset="50%" stop-color="' + p.c2 + '"/>' +
+    '<stop offset="100%" stop-color="' + p.c1 + '"/></linearGradient>' +
+    '<linearGradient id="tip' + u + '" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0%" stop-color="' + p.tip + '"/><stop offset="100%" stop-color="' + p.tip + '" stop-opacity="0.92"/></linearGradient>' +
+    '<radialGradient id="chr" cx="35%" cy="30%" r="75%">' +
+    '<stop offset="0%" stop-color="#e4565c"/><stop offset="100%" stop-color="#c0272d"/></radialGradient>' +
+    '<radialGradient id="rg' + u + '" cx="35%" cy="30%" r="80%">' +
+    '<stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#dfe6ee"/>' +
+    '<stop offset="100%" stop-color="#aab6c4"/></radialGradient>' +
+    '<linearGradient id="gl' + u + '" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0%" stop-color="#f6d9de"/><stop offset="100%" stop-color="#e9bfc8"/></linearGradient>' +
+    '<linearGradient id="cm' + u + '" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0%" stop-color="#f3d9dd"/><stop offset="45%" stop-color="#d9a3ab"/>' +
+    '<stop offset="60%" stop-color="#fbeef0"/><stop offset="100%" stop-color="#c98a8f"/></linearGradient>' +
+    '<linearGradient id="ce' + u + '" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0%" stop-color="#caa0a6"/><stop offset="50%" stop-color="#8f5a60"/>' +
+    '<stop offset="100%" stop-color="#e8c4bd"/></linearGradient>' +
+    '<radialGradient id="gloss' + u + '" cx="35%" cy="22%" r="60%">' +
+    '<stop offset="0%" stop-color="#ffffff" stop-opacity="0.85"/>' +
+    '<stop offset="100%" stop-color="#ffffff" stop-opacity="0"/></radialGradient>' +
+    '</defs>' +
+
+    '<rect width="200" height="320" fill="url(#bg' + u + ')"/>' +
+    // finger
+    '<path d="M52 120 Q52 96 100 96 Q148 96 148 120 L148 300 Q148 316 100 316 Q52 316 52 300 Z" fill="url(#skin' + u + ')"/>' +
+    '<ellipse cx="100" cy="132" rx="30" ry="10" fill="#e0aca4" opacity="0.5"/>' + // cuticle shadow
+    // nail bed + free edge
+    '<path d="' + nailPath() + '" fill="url(#nail' + u + ')"/>' +
+    '<path d="M62 196 Q100 214 138 196 Q138 262 100 276 Q62 262 62 196 Z" fill="#fff" opacity="0.55"/>' +
+    '<path d="' + nailPath() + '" fill="none" stroke="' + p.tip + '" stroke-width="' + p.tipW + '"/>' +
+    // design + gloss + rim light
+    '<g>' + art + '</g>' +
+    '<ellipse cx="86" cy="70" rx="26" ry="40" fill="url(#gloss' + u + ')"/>' +
+    '<path d="M66 44 Q100 20 134 44" stroke="#fff" stroke-width="2" opacity="0.55" fill="none"/>' +
+    '<path d="M138 60 L138 200" stroke="#fff" stroke-width="1.4" opacity="0.35"/>' +
+    '</svg>';
+}
+
+/* ---------- catalogue data ----------
+   img: paste a REAL photo URL here (your own photo, or a free-stock
+   link from Unsplash/Pexels). Empty string = SVG artwork is shown. */
 const PHOTOS = [
-  { name: 'French Nail Extensions', tag: 'French Tips', paint: bowRhin,
-    c: ['#f6d7da', '#f2c9cf', '#e7b6bd'],
-    alt: 'Almond nail with a sheer pink base, crisp white French tip, a small hand-drawn white bow and a tiny rhinestone at its centre.' },
-  { name: 'Cherry Nail Art', tag: 'Cherry Red', paint: polkaHearts,
-    c: ['#f5d4d8', '#f0cdd2', '#e4bcc3'],
-    alt: 'Almond nail with a sheer pink base, cherry-red French tip with white polka dots, tiny white hearts and hand-painted red cherries with green stems.' },
-  { name: 'Bridal Nail Extensions', tag: 'Bridal', paint: bowsRhinRow,
-    c: ['#efd6cf', '#e8c4bd', '#dbb0a8'],
-    alt: 'Almond nail with a nude-pink glossy base, thin white tip line, a row of small rhinestones and two delicate white bows.' },
-  { name: 'Gold Line Minimal', tag: 'Minimal', paint: goldLine,
-    c: ['#f3ddd2', '#ecd0c2', '#dfbfae'],
-    alt: 'Almond nail with a nude-pink base, a thin gold arc near the tip and one small gold stud.' },
-  { name: 'Glitter Fade', tag: 'Glitter', paint: glitter,
-    c: ['#f4cfd6', '#eeb9c4', '#e0a3b2'],
-    alt: 'Almond nail with a rosy pink base and a glitter fade of white and gold sparkles densest at the tip.' },
-  { name: 'Blush Chrome', tag: 'Chrome', paint: chromeStreak,
-    c: ['#f2d3d8', '#e9bfc8', '#d9a8b4'],
-    alt: 'Almond nail with a blush pink base and a diagonal molten chrome streak in white, lilac and gold.' },
-  { name: 'Cat Eye Mauve', tag: 'Cat Eye', paint: catEye,
-    c: ['#c9a3b4', '#b98aa0', '#a5768d'],
-    alt: 'Almond nail in deep mauve with a glowing diagonal cat-eye light streak.' },
-  { name: 'Pink Marble', tag: 'Marble', paint: marble,
-    c: ['#f8efeb', '#f3e3de', '#e9d3cd'],
-    alt: 'Almond nail with a soft white-pink marble pattern, blush blotches, pink veins and one gold vein.' },
-  { name: 'Rhinestone Crown', tag: 'Rhinestone', paint: rhinCrown,
-    c: ['#eed3cb', '#e6c3ba', '#d8b0a6'],
-    alt: 'Almond nail with a nude-pink base, an arc of five rhinestones like a crown and a small white bow.' },
-  { name: 'Classic Sheer Gloss', tag: 'Natural', paint: sheerGloss,
-    c: ['#f6d9dc', '#f0c8ce', '#e5b6be'],
-    alt: 'Almond nail with a glossy sheer pink finish and one tiny hand-drawn white heart.' }
+  { name: 'French Nail Extensions', tag: 'French tips', c1: '#e9b7be', c2: '#f2c9cf', tip: '#ffffff', tipW: 5, img: '', aria: 'Almond nail with sheer pink base, crisp white French tip and a small white bow with a rhinestone' },
+  { name: 'Cherry Nail Art', tag: 'Cherry nail art', c1: '#e5b3ba', c2: '#f0cdd2', tip: '#c0272d', tipW: 14, img: '', aria: 'Almond nail with pink base, red polka-dot French tip, white hearts and hand-painted red cherries with green stems' },
+  { name: 'Bridal Nail Extensions', tag: 'Bridal nails', c1: '#dfb3ac', c2: '#e8c4bd', tip: '#ffffff', tipW: 3, img: '', aria: 'Almond nail with nude-pink glossy base, thin white French tip, rhinestones and a white bow' },
+  { name: 'Rose Gold Accent', tag: 'Minimal', c1: '#eec3c8', c2: '#f6d9de', tip: '#b98a3d', tipW: 3, img: '', aria: 'Almond nail with blush pink base and a fine rose-gold line with a small rhinestone' },
+  { name: 'Glitter Fade Tips', tag: 'Party', c1: '#eec3c8', c2: '#f6d9de', tip: '#e9bfc8', tipW: 4, img: '', aria: 'Almond nail with blush pink base fading into a sparkly glitter tip' },
+  { name: 'Chrome Blush Mirror', tag: 'Chrome', c1: '#d9a3ab', c2: '#f3d9dd', tip: '#c98a8f', tipW: 3, img: '', aria: 'Almond nail with mirrored chrome blush finish and a soft highlight streak' },
+  { name: 'Velvet Cat-Eye', tag: 'Cat-eye', c1: '#b98a92', c2: '#caa0a6', tip: '#8f5a60', tipW: 3, img: '', aria: 'Almond nail with a magnetic velvet cat-eye glow in dusty rose' },
+  { name: 'Marble Rose Swirl', tag: 'Marble', c1: '#f0d5d9', c2: '#f8e6e9', tip: '#c98a8f', tipW: 3, img: '', aria: 'Almond nail with soft marble swirls in rose and champagne gold' },
+  { name: 'Rhinestone Crown', tag: 'Rhinestones', c1: '#eec3c8', c2: '#f6d9de', tip: '#ffffff', tipW: 4, img: '', aria: 'Almond nail with pink base, white tip and a crown of silver rhinestones with a rose-gold bow' },
+  { name: 'Sheer Gloss Hearts', tag: 'Coquette nails', c1: '#f2c9cf', c2: '#fadde1', tip: '#ffffff', tipW: 3, img: '', aria: 'Almond nail with a sheer glossy pink base and a tiny white heart' }
 ];
 
-/* ---------- realistic nail scene builder ---------- */
+/* ---------- helpers used by cards, strip and lightbox ---------- */
 
-function nailArt(d, i) {
-  const u = 'x' + i; // unique id suffix (each data URI is its own document)
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="${d.alt}">
-  <defs>
-    <radialGradient id="bg${u}" cx="35%" cy="28%" r="95%">
-      <stop offset="0" stop-color="#fdfaf6"/><stop offset=".55" stop-color="#f3e9e2"/><stop offset="1" stop-color="#e2d3c9"/>
-    </radialGradient>
-    <linearGradient id="sk${u}" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#d99f86"/><stop offset=".2" stop-color="#f0c8b0"/>
-      <stop offset=".48" stop-color="#fbe6d8"/><stop offset=".8" stop-color="#eec2aa"/>
-      <stop offset="1" stop-color="#c98f74"/>
-    </linearGradient>
-    <linearGradient id="nb${u}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="${d.c[0]}"/><stop offset=".5" stop-color="${d.c[1]}"/><stop offset="1" stop-color="${d.c[2]}"/>
-    </linearGradient>
-    <radialGradient id="gl${u}" cx="32%" cy="22%" r="75%">
-      <stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".35" stop-color="#fff" stop-opacity=".18"/>
-      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="rg${u}" cx="35%" cy="30%" r="80%">
-      <stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#dfe4ea"/><stop offset="1" stop-color="#98a1ad"/>
-    </radialGradient>
-    <radialGradient id="ry${u}" cx="35%" cy="30%" r="80%">
-      <stop offset="0" stop-color="#fff3cf"/><stop offset=".5" stop-color="#e3bd72"/><stop offset="1" stop-color="#a97f2c"/>
-    </radialGradient>
-    <radialGradient id="ch${u}" cx="35%" cy="30%" r="80%">
-      <stop offset="0" stop-color="#f0625f"/><stop offset=".55" stop-color="#c0272d"/><stop offset="1" stop-color="#8f141b"/>
-    </radialGradient>
-    <linearGradient id="cm${u}" x1="0" y1="1" x2="1" y2="0">
-      <stop offset="0" stop-color="#f9dde3"/><stop offset=".35" stop-color="#ffffff"/>
-      <stop offset=".65" stop-color="#cfc4de"/><stop offset="1" stop-color="#e6c7a0"/>
-    </linearGradient>
-    <filter id="bl${u}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3"/></filter>
-    <filter id="bs${u}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7"/></filter>
-    <clipPath id="nc${u}"><path d="${NAIL}"/></clipPath>
-  </defs>
-
-  <!-- studio backdrop + soft blush glow + cast shadow -->
-  <rect width="400" height="300" fill="url(#bg${u})"/>
-  <ellipse cx="200" cy="120" rx="150" ry="120" fill="#f3d7da" opacity=".35" filter="url(#bs${u})"/>
-  <ellipse cx="200" cy="292" rx="128" ry="14" fill="#a97d63" opacity=".3" filter="url(#bs${u})"/>
-
-  <!-- finger: cylindrical skin shading, knuckle light, creases -->
-  <path d="${FINGER}" fill="url(#sk${u})"/>
-  <path d="M120 302 L120 198 C120 130 150 76 200 66 C162 88 144 138 144 210 L144 302 Z" fill="#c08a6e" opacity=".38" filter="url(#bl${u})"/>
-  <path d="M280 302 L280 198 C280 130 250 76 200 66 C238 88 256 138 256 210 L256 302 Z" fill="#c08a6e" opacity=".3" filter="url(#bl${u})"/>
-  <ellipse cx="200" cy="252" rx="30" ry="44" fill="#fff" opacity=".22" filter="url(#bl${u})"/>
-  <path d="M168 236 Q200 246 232 236" stroke="#c08a6e" stroke-width="1.5" fill="none" opacity=".3"/>
-  <path d="M172 264 Q200 272 228 264" stroke="#c08a6e" stroke-width="1.5" fill="none" opacity=".25"/>
-  <path d="M156 194 Q200 212 244 194" stroke="#a96a52" stroke-width="9" fill="none" opacity=".3" filter="url(#bl${u})"/>
-
-  <!-- nail plate + design layer (clipped) + depth shading -->
-  <path d="${NAIL}" fill="url(#nb${u})"/>
-  <g clip-path="url(#nc${u})">
-    ${d.paint(u)}
-    <path d="M150 104 Q200 80 250 104 L250 50 L150 50 Z" fill="#fff" opacity=".16"/>
-    <path d="${NAIL}" fill="none" stroke="#a35c4c" stroke-opacity=".3" stroke-width="3"/>
-  </g>
-
-  <!-- glossy finish: broad sheen, main highlight, rim light, side glint -->
-  <path d="${NAIL}" fill="url(#gl${u})"/>
-  <ellipse cx="184" cy="102" rx="12" ry="26" fill="#fff" opacity=".65" transform="rotate(-16 184 102)" filter="url(#bl${u})"/>
-  <ellipse cx="226" cy="150" rx="6" ry="20" fill="#fff" opacity=".25" transform="rotate(14 226 150)" filter="url(#bl${u})"/>
-  <path d="M164 172 C164 128 172 98 196 84" stroke="#fff" stroke-width="2" fill="none" opacity=".55" filter="url(#bl${u})"/>
-  ${mSparkle(224, 92, 0.5, '#fff', 0.7)}
-  </svg>`;
+// Returns the real photo URL when provided, otherwise the SVG data URI.
+function src(p, i) {
+  if (p.img) return p.img;
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(nailArt(i, p));
 }
 
-// Data URI so the same artwork feeds <img> elements and the lightbox
-function src(d, i) {
-  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(nailArt(d, i));
-}
-
-// Small inline bow icon for buttons (uses currentColor)
 function bowIcon() {
-  return `<svg class="bow-ic" viewBox="-22 -12 44 30" width="18" height="13" aria-hidden="true" focusable="false">${mBow(0, 0, 1, 'currentColor')}</svg>`;
+  return '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false">' +
+    '<path d="M12 10 q-6 -5 -6 1 q0 4 6 1 q6 4 6 -1 q0 -6 -6 -1 q3 2 0 3 q-3 1 0 3 z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
 }
 
-/* ---------- cards, hero strip, gallery ---------- */
-
-function nailCard(d, i) {
-  const num = String(i + 1).padStart(2, '0');
-  return `<figure class="photo-card reveal" tabindex="0" role="button" data-i="${i}" aria-label="View ${d.name} design">
-    <div class="ph-img"><img src="${src(d, i)}" alt="${d.alt}" width="400" height="300" loading="lazy" decoding="async"></div>
-    <figcaption class="ph-body">
-      <span class="ph-num">${num}</span>
-      <span class="ph-cap">${d.name}</span>
-      <span class="ph-tag">${d.tag}</span>
-      <button class="ph-view" type="button">${bowIcon()} View Photo</button>
-    </figcaption>
-  </figure>`;
-}
-
-// One delegated listener per grid: click + keyboard (Enter/Space)
-function wireCards(container) {
-  container.addEventListener('click', function (e) {
-    const card = e.target.closest('.photo-card, .hp');
-    if (card) openLightbox(Number(card.dataset.i));
+function nailCard(p, i) {
+  const card = document.createElement('article');
+  card.className = 'photo-card reveal';
+  card.innerHTML =
+    '<div class="ph-img"><img src="' + src(p, i) + '" alt="' + p.aria + '" width="200" height="320" loading="lazy"></div>' +
+    '<div class="ph-body">' +
+    '<span class="ph-num">' + String(i + 1).padStart(2, '0') + '</span>' +
+    '<h3 class="ph-cap">' + p.name + '</h3>' +
+    '<span class="ph-tag">' + p.tag + '</span>' +
+    '<button class="ph-view" type="button" data-i="' + i + '">' + bowIcon() + ' View Photo</button>' +
+    '</div>';
+  // graceful fallback: if a real photo URL fails, show the SVG artwork
+  const im = card.querySelector('img');
+  im.addEventListener('error', function () {
+    if (im.src !== src(p, i)) im.src = src(p, i);
   });
-  container.addEventListener('keydown', function (e) {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    const card = e.target.closest('.photo-card');
-    if (!card) return;
-    e.preventDefault();
-    openLightbox(Number(card.dataset.i));
+  return card;
+}
+
+function wireCards(root) {
+  root.querySelectorAll('.ph-view').forEach(function (btn) {
+    btn.addEventListener('click', function () { openLightbox(Number(btn.dataset.i)); });
   });
 }
 
 function renderStrip() {
   const strip = document.getElementById('heroStrip');
   if (!strip) return;
-  strip.innerHTML = PHOTOS.slice(0, 4).map(function (d, i) {
-    return `<button class="hp" type="button" data-i="${i}" aria-label="View ${d.name} design">
-      <img src="${src(d, i)}" alt="${d.alt}" width="400" height="300" loading="lazy" decoding="async">
-      <span class="hp-name">${d.name}</span>
-    </button>`;
-  }).join('');
-  wireCards(strip);
+  strip.innerHTML = '';
+  PHOTOS.slice(0, 4).forEach(function (p, i) {
+    const d = document.createElement('div');
+    d.className = 'hp';
+    d.innerHTML = '<img src="' + src(p, i) + '" alt="' + p.aria + '" width="200" height="320" loading="lazy">';
+    strip.appendChild(d);
+  });
 }
 
 function renderGrid() {
   const grid = document.getElementById('photoGrid');
   if (!grid) return;
-  grid.innerHTML = PHOTOS.map(nailCard).join('');
+  grid.innerHTML = '';
+  PHOTOS.forEach(function (p, i) { grid.appendChild(nailCard(p, i)); });
   wireCards(grid);
-  observeReveals();
+  observeReveals(grid);
 }
 
 function renderGallery() {
-  const grid = document.getElementById('galleryGrid');
-  if (!grid) return;
-  grid.innerHTML = PHOTOS.map(nailCard).join('');
-  wireCards(grid);
-  observeReveals();
+  const g = document.getElementById('galleryGrid');
+  if (!g) return;
+  g.innerHTML = '';
+  PHOTOS.forEach(function (p, i) { g.appendChild(nailCard(p, i)); });
+  wireCards(g);
+  observeReveals(g);
 }
 
-/* ---------- lightbox (only .open class — no hidden attribute) ---------- */
+/* ---------- lightbox (opens/closes via the .open class only) ---------- */
 
 let lastFocus = null;
 
 function openLightbox(i) {
-  const d = PHOTOS[i];
-  if (!d) return;
   const lb = document.getElementById('lightbox');
   const img = document.getElementById('lbImg');
   const cap = document.getElementById('lbCap');
+  if (!lb || !img || !cap) return;
   lastFocus = document.activeElement;
-  img.src = src(d, i);
-  img.alt = d.alt;
-  cap.textContent = d.name + ' — ' + d.tag;
+  img.src = src(PHOTOS[i], i);
+  img.alt = PHOTOS[i].aria;
+  cap.textContent = PHOTOS[i].name + ' — ' + PHOTOS[i].tag;
   lb.classList.add('open');
   document.getElementById('lbClose').focus();
 }
 
 function closeLightbox() {
   const lb = document.getElementById('lightbox');
+  if (!lb) return;
   lb.classList.remove('open');
-  if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+  if (lastFocus) lastFocus.focus();
 }
 
 function initLightbox() {
   const lb = document.getElementById('lightbox');
-  if (!lb) return;
-  document.getElementById('lbClose').addEventListener('click', closeLightbox);
-  lb.addEventListener('click', function (e) {
-    if (e.target === lb) closeLightbox(); // backdrop click
-  });
+  const closeBtn = document.getElementById('lbClose');
+  if (!lb || !closeBtn) return;
+  closeBtn.addEventListener('click', closeLightbox);
+  lb.addEventListener('click', function (e) { if (e.target === lb) closeLightbox(); });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && lb.classList.contains('open')) closeLightbox();
   });
@@ -367,26 +288,24 @@ function initLightbox() {
 
 /* ---------- scroll reveal ---------- */
 
-function observeReveals() {
-  const els = document.querySelectorAll('.reveal:not(.in)');
+function observeReveals(root) {
+  const els = (root || document).querySelectorAll('.reveal:not(.in)');
   if (!('IntersectionObserver' in window)) {
     els.forEach(function (el) { el.classList.add('in'); });
     return;
   }
   const io = new IntersectionObserver(function (entries) {
     entries.forEach(function (en) {
-      if (en.isIntersecting) {
-        en.target.classList.add('in');
-        io.unobserve(en.target);
-      }
+      if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
     });
-  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  }, { threshold: 0.12 });
   els.forEach(function (el) { io.observe(el); });
 }
 
-/* ---------- init ---------- */
-
-renderStrip();
-renderGrid();
-renderGallery();
-initLightbox();
+/* ---------- boot ---------- */
+document.addEventListener('DOMContentLoaded', function () {
+  renderStrip();
+  renderGrid();
+  renderGallery();
+  initLightbox();
+});
