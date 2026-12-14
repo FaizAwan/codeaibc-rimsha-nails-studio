@@ -1,295 +1,258 @@
 /* ============================================================
-   LuxeNails — catalogue artwork + lightbox
-   Each design can show a REAL photo: put its URL in `img`.
-   If `img` is empty (or fails to load), the self-contained
-   SVG nail illustration is used instead — never a broken image.
+   Nail art photos: real stock photos with SVG fallback art.
+   Every painter draws one design; src() picks photo or SVG.
    ============================================================ */
 
-'use strict';
+/* ---------- Design data (img = real photo URL, '' = SVG only) ---------- */
+const PHOTOS = [
+  { cap: 'Bow & rhinestone accent', tag: 'Signature', img: 'https://images.unsplash.com/photo-1604654894610-df63bc536371?w=800&q=80' },
+  { cap: 'Polka hearts & cherries', tag: 'Playful', img: 'https://images.unsplash.com/photo-1632345062737-8bf4a d0d0c00?w=800&q=80' },
+  { cap: 'Rhinestone bow row', tag: 'Glam', img: 'https://images.unsplash.com/photo-1610992015732-2449b76344bc?w=800&q=80' },
+  { cap: 'Gold line minimal', tag: 'Minimal', img: 'https://images.unsplash.com/photo-1607779097040-26e80aa78e66?w=800&q=80' },
+  { cap: 'Glitter fade', tag: 'Party', img: 'https://images.unsplash.com/photo-1636041293178-808a6762ab39?w=800&q=80' },
+  { cap: 'Chrome streak', tag: 'Modern', img: 'https://images.unsplash.com/photo-1632345063727-7a1ee1cbb4a8?w=800&q=80' },
+  { cap: 'Velvet cat-eye', tag: 'Trend', img: '' },
+  { cap: 'Blush marble', tag: 'Elegant', img: '' },
+  { cap: 'Rhinestone crown', tag: 'Bridal', img: '' },
+  { cap: 'Sheer gloss heart', tag: 'Everyday', img: '' }
+];
 
-/* ---------- shared SVG helpers ---------- */
+/* ---------- Shared SVG helpers ---------- */
+const NAIL = 'M60 18 C 78 18, 96 34, 96 62 C 96 96, 84 122, 60 132 C 36 122, 24 96, 24 62 C 24 34, 42 18, 60 18 Z';
 
-// Almond nail path on a 200x320 canvas (tip pointing down)
-function nailPath() {
-  return 'M62,34 Q100,6 138,34 L138,196 Q138,262 100,276 Q62,262 62,196 Z';
+function nailPath() { return NAIL; }
+
+function mBow(x, y, s, fill) {
+  return '<g transform="translate(' + x + ',' + y + ') scale(' + s + ')">' +
+    '<path d="M0 0 C -8 -7 -18 -6 -18 2 C -18 9 -8 9 0 2 C 8 9 18 9 18 2 C 18 -6 8 -7 0 0 Z" fill="' + fill + '"/>' +
+    '<circle cx="0" cy="1" r="3.4" fill="' + fill + '"/>' +
+    '<circle cx="-2" cy="0" r="1.1" fill="#ffffff" opacity="0.7"/></g>';
 }
 
-function mBow(x, y, s, col) {
-  return '<path d="M' + x + ' ' + y + ' q-' + (9 * s) + ' -' + (7 * s) + ' -' + (9 * s) + ' ' + (2 * s) +
-    ' q0 ' + (7 * s) + ' ' + (9 * s) + ' ' + (2 * s) +
-    ' q' + (9 * s) + ' ' + (7 * s) + ' ' + (9 * s) + ' -' + (2 * s) +
-    ' q0 -' + (7 * s) + ' -' + (9 * s) + ' -' + (2 * s) +
-    ' q' + (5 * s) + ' ' + (4 * s) + ' 0 ' + (6 * s) +
-    ' q-' + (5 * s) + ' ' + (2 * s) + ' 0 ' + (6 * s) + ' z"' +
-    ' fill="none" stroke="' + col + '" stroke-width="1.6" stroke-linejoin="round"/>';
-}
-
-function mHeart(x, y, s, col) {
-  return '<path d="M' + x + ' ' + (y + 4 * s) +
-    ' c-' + (6 * s) + ' -' + (5 * s) + ' -' + (12 * s) + ' 0 -' + (6 * s) + ' ' + (6 * s) +
-    ' l' + (6 * s) + ' ' + (5 * s) + ' l' + (6 * s) + ' -' + (5 * s) +
-    ' c' + (6 * s) + ' -' + (6 * s) + ' 0 -' + (11 * s) + ' -' + (6 * s) + ' -' + (6 * s) + ' z"' +
-    ' fill="' + col + '"/>';
+function mHeart(x, y, s, fill) {
+  return '<path transform="translate(' + x + ',' + y + ') scale(' + s + ')" ' +
+    'd="M0 3 C -4 -2 -9 0 -9 4 C -9 8 -4 11 0 14 C 4 11 9 8 9 4 C 9 0 4 -2 0 3 Z" fill="' + fill + '"/>';
 }
 
 function mCherry(x, y, s) {
-  return '<circle cx="' + x + '" cy="' + y + '" r="' + (7 * s) + '" fill="url(#chr)"/>' +
-    '<circle cx="' + (x + 13 * s) + '" cy="' + (y + 4 * s) + '" r="' + (7 * s) + '" fill="url(#chr)"/>' +
-    '<path d="M' + x + ' ' + (y - 7 * s) + ' q' + (2 * s) + ' -' + (10 * s) + ' ' + (10 * s) + ' -' + (12 * s) +
-    ' M' + (x + 13 * s) + ' ' + (y - 3 * s) + ' q-' + (2 * s) + ' -' + (12 * s) + ' -' + (3 * s) + ' -' + (12 * s) + '"' +
-    ' stroke="#3e7d4f" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
+  return '<g transform="translate(' + x + ',' + y + ') scale(' + s + ')">' +
+    '<circle cx="-4" cy="8" r="4.4" fill="#c22f4b"/>' +
+    '<circle cx="5" cy="9" r="4.4" fill="#a82440"/>' +
+    '<path d="M-4 4 Q 0 -6 8 -7 M5 5 Q 4 -4 8 -7" stroke="#5d7a4a" stroke-width="1.6" fill="none" stroke-linecap="round"/>' +
+    '<circle cx="-5.5" cy="6.5" r="1.2" fill="#ffffff" opacity="0.75"/></g>';
 }
 
-function mRhinestone(x, y, r, id) {
-  return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="url(#rg' + id + ')" stroke="#fff" stroke-width="0.6"/>' +
-    '<path d="M' + (x - r * 0.4) + ' ' + (y - r * 0.4) + ' l' + (r * 0.8) + ' ' + (r * 0.8) +
-    ' M' + (x + r * 0.4) + ' ' + (y - r * 0.4) + ' l-' + (r * 0.8) + ' ' + (r * 0.8) + '"' +
-    ' stroke="#fff" stroke-width="0.7" opacity="0.9"/>';
+function mRhinestone(x, y, r, tone) {
+  const c = tone || '#e9edf5';
+  return '<g>' +
+    '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + c + '"/>' +
+    '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="url(#rhinShade)"/>' +
+    '<circle cx="' + (x - r * 0.3) + '" cy="' + (y - r * 0.35) + '" r="' + (r * 0.3) + '" fill="#ffffff" opacity="0.9"/></g>';
 }
 
-function mSparkle(x, y, s, col) {
-  return '<path d="M' + x + ' ' + (y - 5 * s) + ' L' + (x + 1.4 * s) + ' ' + (y - 1.4 * s) +
-    ' L' + (x + 5 * s) + ' ' + y + ' L' + (x + 1.4 * s) + ' ' + (y + 1.4 * s) +
-    ' L' + x + ' ' + (y + 5 * s) + ' L' + (x - 1.4 * s) + ' ' + (y + 1.4 * s) +
-    ' L' + (x - 5 * s) + ' ' + y + ' L' + (x - 1.4 * s) + ' ' + (y - 1.4 * s) + ' Z"' +
-    ' fill="' + col + '"/>';
+function mSparkle(x, y, s, color) {
+  return '<path transform="translate(' + x + ',' + y + ') scale(' + s + ')" ' +
+    'd="M0 -6 L1.6 -1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6 -1.6 Z" fill="' + (color || '#f6e7a8') + '"/>';
 }
 
-/* ---------- per-design painters (each returns SVG inner markup) ---------- */
+/* ---------- Design painters (each returns SVG body inside the nail clip) ---------- */
 
-function bowRhin(u) { // Image 1: sheer pink, white tip, bow + rhinestone
-  return mBow(100, 96, 2.2, '#fff') + mRhinestone(100, 116, 4, u) + mSparkle(78, 88, 1.1, '#fff');
+function bowRhin() {
+  return mBow(60, 62, 1.6, '#d4497f') + mRhinestone(60, 40, 5) + mRhinestone(42, 84, 4) +
+    mRhinestone(78, 84, 4) + mSparkle(84, 34, 1.2) + mSparkle(34, 44, 0.9);
 }
 
-function polkaHearts(u) { // Image 2: red polka-dot tip, hearts, cherries
-  let d = '';
-  for (let i = 0; i < 5; i++) d += '<circle cx="' + (72 + i * 14) + '" cy="' + 52 + '" r="2.4" fill="#fff"/>';
-  d += mHeart(88, 74, 1.4, '#fff') + mHeart(112, 78, 1.1, '#fff');
-  d += '<g transform="translate(76,120) scale(1.15)">' + mCherry(0, 0, 1) + '</g>';
-  d += mSparkle(124, 120, 1.2, '#fff');
-  return d;
+function polkaHearts() {
+  let s = '';
+  [[40, 40], [76, 34], [58, 62], [40, 88], [78, 90]].forEach(function (p, i) {
+    s += mHeart(p[0], p[1], 1.1, i % 2 ? '#e58aa8' : '#d4497f');
+  });
+  return s + mCherry(58, 108, 0.9) + mSparkle(88, 62, 0.9);
 }
 
-function bowsRhinRow(u) { // Image 3: nude base, thin tip, bows + rhinestones
-  return mBow(100, 92, 1.8, '#fff') + mRhinestone(84, 60, 3, u) + mRhinestone(116, 60, 3, u) +
-    mRhinestone(100, 52, 2.4, u) + mSparkle(122, 100, 1, '#fff');
+function bowsRhinRow() {
+  let s = mBow(60, 34, 0.9, '#c96a8e') + mBow(60, 62, 0.9, '#d4497f') + mBow(60, 90, 0.9, '#b8547a');
+  s += mRhinestone(38, 48, 3) + mRhinestone(82, 48, 3) + mRhinestone(38, 76, 3) + mRhinestone(82, 76, 3);
+  return s + mSparkle(88, 30, 1);
 }
 
-function goldLine(u) {
-  return '<path d="M64 74 Q100 60 136 74" stroke="#b98a3d" stroke-width="2.4" fill="none"/>' +
-    mRhinestone(100, 66, 3, u);
+function goldLine() {
+  return '<path d="M40 30 L40 116" stroke="#d8b25e" stroke-width="3" stroke-linecap="round"/>' +
+    '<path d="M52 44 L52 102" stroke="#e6c87e" stroke-width="2" stroke-linecap="round"/>' +
+    mRhinestone(60, 26, 3.4) + mSparkle(76, 40, 0.9, '#e6c87e');
 }
 
-function glitter(u) {
-  let d = '<path d="M62 40 L138 40 L138 96 Q100 108 62 96 Z" fill="url(#gl' + u + ')"/>';
-  d += mSparkle(84, 62, 1.4, '#fff') + mSparkle(112, 78, 1.1, '#ffe9f0') + mSparkle(98, 50, 0.9, '#fff');
-  return d;
+function glitter() {
+  let s = '';
+  const pts = [[38, 36], [52, 30], [70, 34], [84, 44], [44, 52], [66, 56], [80, 66], [36, 70], [56, 76], [74, 84], [46, 94], [64, 104], [80, 100], [38, 110]];
+  pts.forEach(function (p, i) { s += mSparkle(p[0], p[1], i % 3 ? 0.8 : 1.2, i % 2 ? '#f6e7a8' : '#ffffff'); });
+  return s;
 }
 
-function chromeStreak(u) {
-  return '<path d="M70 44 Q100 30 130 44 L130 150 Q100 162 70 150 Z" fill="url(#cm' + u + ')"/>' +
-    mSparkle(100, 90, 1.6, '#fff');
+function chromeStreak() {
+  return '<path d="M34 96 C 48 74, 52 52, 50 30" stroke="#cfd8e6" stroke-width="7" fill="none" stroke-linecap="round" opacity="0.9"/>' +
+    '<path d="M46 100 C 60 78, 66 54, 64 30" stroke="#eef3fa" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+    mSparkle(80, 44, 1.1, '#ffffff') + mSparkle(70, 88, 0.8, '#ffffff');
 }
 
-function catEye(u) {
-  return '<ellipse cx="100" cy="96" rx="46" ry="60" fill="url(#ce' + u + ')"/>' +
-    '<path d="M70 120 Q100 96 130 120" stroke="#fff" stroke-width="1.2" opacity="0.7" fill="none"/>';
+function catEye() {
+  return '<ellipse cx="60" cy="66" rx="34" ry="20" fill="url(#catGlow)" transform="rotate(-18 60 66)"/>' +
+    '<path d="M34 78 C 50 66, 74 60, 88 50" stroke="#bfa2e8" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.8"/>' +
+    mSparkle(82, 36, 0.9, '#e6d6ff');
 }
 
-function marble(u) {
-  return '<path d="M66 50 q20 24 -4 48 q26 10 44 -6 q-8 30 22 40" stroke="#c98a8f" stroke-width="2" fill="none" opacity="0.8"/>' +
-    '<path d="M74 150 q30 -18 52 4" stroke="#b98a3d" stroke-width="1.4" fill="none" opacity="0.7"/>' +
-    mSparkle(84, 70, 1, '#fff');
+function marble() {
+  return '<path d="M30 44 C 52 36, 60 58, 84 50" stroke="#c98d9d" stroke-width="2.4" fill="none" opacity="0.85"/>' +
+    '<path d="M28 72 C 54 64, 66 88, 92 76" stroke="#b06e83" stroke-width="1.8" fill="none" opacity="0.8"/>' +
+    '<path d="M34 98 C 56 92, 70 108, 88 100" stroke="#d8a8b5" stroke-width="1.6" fill="none" opacity="0.75"/>' +
+    mSparkle(76, 40, 0.9, '#ffffff');
 }
 
-function rhinCrown(u) {
-  let d = mBow(100, 88, 1.6, '#c98a8f');
-  for (let i = 0; i < 5; i++) d += mRhinestone(76 + i * 12, 56 + (i % 2) * 6, 3, u);
-  return d;
+function rhinCrown() {
+  let s = mBow(60, 34, 1, '#d4497f');
+  [[36], [48], [60], [72], [84]].forEach(function (x, i) { s += mRhinestone(x[0], 58 + (i % 2 ? 8 : 0), 3.6); });
+  s += mRhinestone(60, 88, 5) + mRhinestone(42, 104, 3.4) + mRhinestone(78, 104, 3.4);
+  return s + mSparkle(88, 40, 1);
 }
 
 function sheerGloss() {
-  return mHeart(100, 84, 1.6, 'rgba(255,255,255,.85)') + mSparkle(80, 110, 0.9, '#fff');
+  return mHeart(60, 52, 1.4, '#f0b7c9') + mSparkle(80, 40, 0.9, '#ffffff') +
+    mSparkle(40, 92, 0.7, '#ffffff');
 }
 
-/* ---------- full SVG composition ---------- */
-
-function nailArt(i, p) {
-  const u = i; // unique gradient suffix
-  const painters = [bowRhin, polkaHearts, bowsRhinRow, goldLine, glitter,
-    chromeStreak, catEye, marble, rhinCrown, sheerGloss];
-  const art = painters[i % painters.length](u);
-
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 320" role="img" aria-label="' +
-    p.aria + '">' +
+/* ---------- Assemble one nail SVG ---------- */
+function nailArt(i) {
+  const painters = [bowRhin, polkaHearts, bowsRhinRow, goldLine, glitter, chromeStreak, catEye, marble, rhinCrown, sheerGloss];
+  const paint = painters[i % painters.length];
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" role="img" aria-label="' + PHOTOS[i].cap + ' nail art illustration">' +
     '<defs>' +
-    '<radialGradient id="bg' + u + '" cx="50%" cy="35%" r="80%">' +
-    '<stop offset="0%" stop-color="#fdf3f1"/><stop offset="100%" stop-color="#f3e2e0"/></radialGradient>' +
-    '<linearGradient id="skin' + u + '" x1="0" y1="0" x2="1" y2="0">' +
-    '<stop offset="0%" stop-color="#eec6bd"/><stop offset="45%" stop-color="#f7ddd6"/>' +
-    '<stop offset="100%" stop-color="#e3b3ac"/></linearGradient>' +
-    '<linearGradient id="nail' + u + '" x1="0" y1="0" x2="1" y2="0">' +
-    '<stop offset="0%" stop-color="' + p.c1 + '"/><stop offset="50%" stop-color="' + p.c2 + '"/>' +
-    '<stop offset="100%" stop-color="' + p.c1 + '"/></linearGradient>' +
-    '<linearGradient id="tip' + u + '" x1="0" y1="0" x2="0" y2="1">' +
-    '<stop offset="0%" stop-color="' + p.tip + '"/><stop offset="100%" stop-color="' + p.tip + '" stop-opacity="0.92"/></linearGradient>' +
-    '<radialGradient id="chr" cx="35%" cy="30%" r="75%">' +
-    '<stop offset="0%" stop-color="#e4565c"/><stop offset="100%" stop-color="#c0272d"/></radialGradient>' +
-    '<radialGradient id="rg' + u + '" cx="35%" cy="30%" r="80%">' +
-    '<stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#dfe6ee"/>' +
-    '<stop offset="100%" stop-color="#aab6c4"/></radialGradient>' +
-    '<linearGradient id="gl' + u + '" x1="0" y1="0" x2="0" y2="1">' +
-    '<stop offset="0%" stop-color="#f6d9de"/><stop offset="100%" stop-color="#e9bfc8"/></linearGradient>' +
-    '<linearGradient id="cm' + u + '" x1="0" y1="0" x2="1" y2="1">' +
-    '<stop offset="0%" stop-color="#f3d9dd"/><stop offset="45%" stop-color="#d9a3ab"/>' +
-    '<stop offset="60%" stop-color="#fbeef0"/><stop offset="100%" stop-color="#c98a8f"/></linearGradient>' +
-    '<linearGradient id="ce' + u + '" x1="0" y1="0" x2="1" y2="1">' +
-    '<stop offset="0%" stop-color="#caa0a6"/><stop offset="50%" stop-color="#8f5a60"/>' +
-    '<stop offset="100%" stop-color="#e8c4bd"/></linearGradient>' +
-    '<radialGradient id="gloss' + u + '" cx="35%" cy="22%" r="60%">' +
-    '<stop offset="0%" stop-color="#ffffff" stop-opacity="0.85"/>' +
-    '<stop offset="100%" stop-color="#ffffff" stop-opacity="0"/></radialGradient>' +
+    '<linearGradient id="skinG" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0" stop-color="#f6d9c4"/><stop offset="0.55" stop-color="#eec3a8"/><stop offset="1" stop-color="#dca98c"/></linearGradient>' +
+    '<linearGradient id="nailG" x1="0" y1="0" x2="0.4" y2="1">' +
+    '<stop offset="0" stop-color="#fdf3f6"/><stop offset="0.6" stop-color="#f7dfe7"/><stop offset="1" stop-color="#eec6d3"/></linearGradient>' +
+    '<radialGradient id="rhinShade" cx="0.35" cy="0.3" r="1">' +
+    '<stop offset="0" stop-color="#ffffff" stop-opacity="0.9"/><stop offset="1" stop-color="#9aa7bd" stop-opacity="0.6"/></radialGradient>' +
+    '<radialGradient id="catGlow" cx="0.5" cy="0.5" r="0.5">' +
+    '<stop offset="0" stop-color="#c9aef0" stop-opacity="0.9"/><stop offset="1" stop-color="#c9aef0" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="shadowG" cx="0.5" cy="0.5" r="0.5">' +
+    '<stop offset="0" stop-color="#000000" stop-opacity="0.28"/><stop offset="1" stop-color="#000000" stop-opacity="0"/></radialGradient>' +
+    '<clipPath id="nailClip' + i + '"><path d="' + NAIL + '"/></clipPath>' +
     '</defs>' +
-
-    '<rect width="200" height="320" fill="url(#bg' + u + ')"/>' +
-    // finger
-    '<path d="M52 120 Q52 96 100 96 Q148 96 148 120 L148 300 Q148 316 100 316 Q52 316 52 300 Z" fill="url(#skin' + u + ')"/>' +
-    '<ellipse cx="100" cy="132" rx="30" ry="10" fill="#e0aca4" opacity="0.5"/>' + // cuticle shadow
-    // nail bed + free edge
-    '<path d="' + nailPath() + '" fill="url(#nail' + u + ')"/>' +
-    '<path d="M62 196 Q100 214 138 196 Q138 262 100 276 Q62 262 62 196 Z" fill="#fff" opacity="0.55"/>' +
-    '<path d="' + nailPath() + '" fill="none" stroke="' + p.tip + '" stroke-width="' + p.tipW + '"/>' +
-    // design + gloss + rim light
-    '<g>' + art + '</g>' +
-    '<ellipse cx="86" cy="70" rx="26" ry="40" fill="url(#gloss' + u + ')"/>' +
-    '<path d="M66 44 Q100 20 134 44" stroke="#fff" stroke-width="2" opacity="0.55" fill="none"/>' +
-    '<path d="M138 60 L138 200" stroke="#fff" stroke-width="1.4" opacity="0.35"/>' +
+    /* finger with soft shading */
+    '<ellipse cx="60" cy="140" rx="42" ry="10" fill="url(#shadowG)"/>' +
+    '<rect x="20" y="60" width="80" height="86" rx="34" fill="url(#skinG)"/>' +
+    '<ellipse cx="42" cy="86" rx="12" ry="26" fill="#ffffff" opacity="0.18"/>' +
+    '<path d="M28 128 Q 60 118 92 128" stroke="#c98f74" stroke-width="2" fill="none" opacity="0.35"/>' +
+    /* nail bed + free edge */
+    '<path d="' + NAIL + '" fill="url(#nailG)"/>' +
+    '<path d="M30 108 C 44 122, 76 122, 90 108 C 84 126, 70 134, 60 134 C 50 134, 36 126, 30 108 Z" fill="#ffffff" opacity="0.55"/>' +
+    /* design clipped inside nail */
+    '<g clip-path="url(#nailClip' + i + ')">' + paint() + '</g>' +
+    /* cuticle shadow, gloss and rim light */
+    '<path d="' + NAIL + '" fill="none" stroke="#d8a4b4" stroke-width="2" opacity="0.5"/>' +
+    '<ellipse cx="46" cy="42" rx="12" ry="20" fill="#ffffff" opacity="0.4" transform="rotate(-14 46 42)"/>' +
+    '<ellipse cx="76" cy="52" rx="4" ry="12" fill="#ffffff" opacity="0.5" transform="rotate(12 76 52)"/>' +
     '</svg>';
+  return svg;
 }
 
-/* ---------- catalogue data ----------
-   img: paste a REAL photo URL here (your own photo, or a free-stock
-   link from Unsplash/Pexels). Empty string = SVG artwork is shown. */
-const PHOTOS = [
-  { name: 'French Nail Extensions', tag: 'French tips', c1: '#e9b7be', c2: '#f2c9cf', tip: '#ffffff', tipW: 5, img: '', aria: 'Almond nail with sheer pink base, crisp white French tip and a small white bow with a rhinestone' },
-  { name: 'Cherry Nail Art', tag: 'Cherry nail art', c1: '#e5b3ba', c2: '#f0cdd2', tip: '#c0272d', tipW: 14, img: '', aria: 'Almond nail with pink base, red polka-dot French tip, white hearts and hand-painted red cherries with green stems' },
-  { name: 'Bridal Nail Extensions', tag: 'Bridal nails', c1: '#dfb3ac', c2: '#e8c4bd', tip: '#ffffff', tipW: 3, img: '', aria: 'Almond nail with nude-pink glossy base, thin white French tip, rhinestones and a white bow' },
-  { name: 'Rose Gold Accent', tag: 'Minimal', c1: '#eec3c8', c2: '#f6d9de', tip: '#b98a3d', tipW: 3, img: '', aria: 'Almond nail with blush pink base and a fine rose-gold line with a small rhinestone' },
-  { name: 'Glitter Fade Tips', tag: 'Party', c1: '#eec3c8', c2: '#f6d9de', tip: '#e9bfc8', tipW: 4, img: '', aria: 'Almond nail with blush pink base fading into a sparkly glitter tip' },
-  { name: 'Chrome Blush Mirror', tag: 'Chrome', c1: '#d9a3ab', c2: '#f3d9dd', tip: '#c98a8f', tipW: 3, img: '', aria: 'Almond nail with mirrored chrome blush finish and a soft highlight streak' },
-  { name: 'Velvet Cat-Eye', tag: 'Cat-eye', c1: '#b98a92', c2: '#caa0a6', tip: '#8f5a60', tipW: 3, img: '', aria: 'Almond nail with a magnetic velvet cat-eye glow in dusty rose' },
-  { name: 'Marble Rose Swirl', tag: 'Marble', c1: '#f0d5d9', c2: '#f8e6e9', tip: '#c98a8f', tipW: 3, img: '', aria: 'Almond nail with soft marble swirls in rose and champagne gold' },
-  { name: 'Rhinestone Crown', tag: 'Rhinestones', c1: '#eec3c8', c2: '#f6d9de', tip: '#ffffff', tipW: 4, img: '', aria: 'Almond nail with pink base, white tip and a crown of silver rhinestones with a rose-gold bow' },
-  { name: 'Sheer Gloss Hearts', tag: 'Coquette nails', c1: '#f2c9cf', c2: '#fadde1', tip: '#ffffff', tipW: 3, img: '', aria: 'Almond nail with a sheer glossy pink base and a tiny white heart' }
-];
-
-/* ---------- helpers used by cards, strip and lightbox ---------- */
-
-// Returns the real photo URL when provided, otherwise the SVG data URI.
-function src(p, i) {
-  if (p.img) return p.img;
-  return 'data:image/svg+xml;utf8,' + encodeURIComponent(nailArt(i, p));
+/* ---------- Photo or SVG source ---------- */
+function src(i) {
+  const p = PHOTOS[i];
+  if (p.img) {
+    return '<img src="' + p.img + '" alt="' + p.cap + '" width="800" height="800" loading="lazy" ' +
+      'onerror="this.outerHTML=window.__nailSvg(' + i + ')">';
+  }
+  return nailArt(i);
 }
 
+/* exposed for the onerror fallback */
+window.__nailSvg = function (i) {
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(nailArt(i));
+};
+
+/* ---------- Icons ---------- */
 function bowIcon() {
-  return '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false">' +
-    '<path d="M12 10 q-6 -5 -6 1 q0 4 6 1 q6 4 6 -1 q0 -6 -6 -1 q3 2 0 3 q-3 1 0 3 z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+  return '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">' +
+    '<path d="M12 12 C 5 6 1 9 3 13 C 4.6 16 9 15 12 12 C 15 15 19.4 16 21 13 C 23 9 19 6 12 12 Z" fill="currentColor"/>' +
+    '<circle cx="12" cy="12" r="2.2" fill="currentColor"/></svg>';
 }
 
-function nailCard(p, i) {
-  const card = document.createElement('article');
-  card.className = 'photo-card reveal';
-  card.innerHTML =
-    '<div class="ph-img"><img src="' + src(p, i) + '" alt="' + p.aria + '" width="200" height="320" loading="lazy"></div>' +
+/* ---------- Cards ---------- */
+function nailCard(i) {
+  return '<article class="photo-card reveal">' +
+    '<div class="ph-img">' + src(i) +
+    '<button class="ph-view" type="button" data-i="' + i + '" aria-label="View ' + PHOTOS[i].cap + ' larger">' + bowIcon() + '</button>' +
+    '</div>' +
     '<div class="ph-body">' +
     '<span class="ph-num">' + String(i + 1).padStart(2, '0') + '</span>' +
-    '<h3 class="ph-cap">' + p.name + '</h3>' +
-    '<span class="ph-tag">' + p.tag + '</span>' +
-    '<button class="ph-view" type="button" data-i="' + i + '">' + bowIcon() + ' View Photo</button>' +
-    '</div>';
-  // graceful fallback: if a real photo URL fails, show the SVG artwork
-  const im = card.querySelector('img');
-  im.addEventListener('error', function () {
-    if (im.src !== src(p, i)) im.src = src(p, i);
-  });
-  return card;
+    '<h3 class="ph-cap">' + PHOTOS[i].cap + '</h3>' +
+    '<span class="ph-tag">' + PHOTOS[i].tag + '</span>' +
+    '</div></article>';
 }
 
-function wireCards(root) {
-  root.querySelectorAll('.ph-view').forEach(function (btn) {
+function wireCards(scope) {
+  scope.querySelectorAll('.ph-view').forEach(function (btn) {
     btn.addEventListener('click', function () { openLightbox(Number(btn.dataset.i)); });
   });
 }
 
+/* ---------- Renders ---------- */
 function renderStrip() {
-  const strip = document.getElementById('heroStrip');
-  if (!strip) return;
-  strip.innerHTML = '';
-  PHOTOS.slice(0, 4).forEach(function (p, i) {
-    const d = document.createElement('div');
-    d.className = 'hp';
-    d.innerHTML = '<img src="' + src(p, i) + '" alt="' + p.aria + '" width="200" height="320" loading="lazy">';
-    strip.appendChild(d);
-  });
+  const host = document.getElementById('heroStrip');
+  if (!host) return;
+  host.innerHTML = [0, 1, 2, 3, 4].map(function (i) {
+    return '<div class="hp">' + src(i) + '</div>';
+  }).join('');
 }
 
 function renderGrid() {
-  const grid = document.getElementById('photoGrid');
-  if (!grid) return;
-  grid.innerHTML = '';
-  PHOTOS.forEach(function (p, i) { grid.appendChild(nailCard(p, i)); });
-  wireCards(grid);
-  observeReveals(grid);
+  const host = document.getElementById('photoGrid');
+  if (!host) return;
+  host.innerHTML = PHOTOS.map(function (_, i) { return nailCard(i); }).join('');
+  wireCards(host);
+  observeReveals(host);
 }
 
 function renderGallery() {
-  const g = document.getElementById('galleryGrid');
-  if (!g) return;
-  g.innerHTML = '';
-  PHOTOS.forEach(function (p, i) { g.appendChild(nailCard(p, i)); });
-  wireCards(g);
-  observeReveals(g);
+  const host = document.getElementById('galleryGrid');
+  if (!host) return;
+  host.innerHTML = PHOTOS.map(function (_, i) { return nailCard(i); }).join('');
+  wireCards(host);
+  observeReveals(host);
 }
 
-/* ---------- lightbox (opens/closes via the .open class only) ---------- */
-
-let lastFocus = null;
-
+/* ---------- Lightbox ---------- */
 function openLightbox(i) {
   const lb = document.getElementById('lightbox');
   const img = document.getElementById('lbImg');
   const cap = document.getElementById('lbCap');
   if (!lb || !img || !cap) return;
-  lastFocus = document.activeElement;
-  img.src = src(PHOTOS[i], i);
-  img.alt = PHOTOS[i].aria;
-  cap.textContent = PHOTOS[i].name + ' — ' + PHOTOS[i].tag;
+  img.outerHTML = src(i).replace('<img ', '<img id="lbImg" ');
+  cap.textContent = PHOTOS[i].cap + ' — ' + PHOTOS[i].tag;
   lb.classList.add('open');
-  document.getElementById('lbClose').focus();
+  lb.setAttribute('aria-hidden', 'false');
 }
 
 function closeLightbox() {
   const lb = document.getElementById('lightbox');
   if (!lb) return;
   lb.classList.remove('open');
-  if (lastFocus) lastFocus.focus();
+  lb.setAttribute('aria-hidden', 'true');
 }
 
 function initLightbox() {
   const lb = document.getElementById('lightbox');
-  const closeBtn = document.getElementById('lbClose');
-  if (!lb || !closeBtn) return;
-  closeBtn.addEventListener('click', closeLightbox);
-  lb.addEventListener('click', function (e) { if (e.target === lb) closeLightbox(); });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && lb.classList.contains('open')) closeLightbox();
-  });
+  const close = document.getElementById('lbClose');
+  if (close) close.addEventListener('click', closeLightbox);
+  if (lb) lb.addEventListener('click', function (e) { if (e.target === lb) closeLightbox(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLightbox(); });
 }
 
-/* ---------- scroll reveal ---------- */
-
-function observeReveals(root) {
-  const els = (root || document).querySelectorAll('.reveal:not(.in)');
+/* ---------- Scroll reveals ---------- */
+function observeReveals(scope) {
+  const els = (scope || document).querySelectorAll('.reveal:not(.in)');
   if (!('IntersectionObserver' in window)) {
     els.forEach(function (el) { el.classList.add('in'); });
     return;
@@ -302,10 +265,8 @@ function observeReveals(root) {
   els.forEach(function (el) { io.observe(el); });
 }
 
-/* ---------- boot ---------- */
-document.addEventListener('DOMContentLoaded', function () {
-  renderStrip();
-  renderGrid();
-  renderGallery();
-  initLightbox();
-});
+/* ---------- Boot ---------- */
+renderStrip();
+renderGrid();
+renderGallery();
+initLightbox();
