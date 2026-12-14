@@ -135,6 +135,22 @@ h2 { font-size: clamp(2rem, 4.5vw, 3.2rem); margin-bottom: 2rem; }
   background: linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,0) 70%);
   filter: blur(24px);
 }
+/* soft studio vignette around the edges */
+.vignette {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(90, 60, 40, .18) 100%);
+}
+/* editorial gold frame + film grain for the premium ad look */
+.hero__stage::before {
+  content: ""; position: absolute; inset: 14px;
+  border: 1px solid rgba(201, 168, 106, .5);
+  border-radius: 20px; pointer-events: none; z-index: 4;
+}
+.hero__stage::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  opacity: .4; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='grain'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='140' height='140' filter='url(%23grain)' opacity='0.4'/></svg>");
+}
 .stage-caption {
   position: absolute; bottom: .9rem; left: 0; right: 0;
   text-align: center; font-size: .68rem; letter-spacing: .18em;
